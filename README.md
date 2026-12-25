@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎙️ AwaazLab
+#  AwaazLab
 
 ### Who tests the voice behind the AI?
 
@@ -21,7 +21,7 @@ Built for the Sarvam AI Hackathon | Beta Testers Track
 
 ---
 
-## 🌍 The Problem
+## The Problem
 
 Imagine a banking voice assistant reading ₹1,50,000 as ₹15,000.
 
@@ -37,7 +37,7 @@ These problems become particularly challenging in India's multilingual environme
 
 Manually evaluating thousands of generated audio samples is expensive, inconsistent and difficult to scale.
 
-## 💡 Introducing AwaazLab
+##  Introducing AwaazLab
 
 AwaazLab is a developer-focused platform for testing, evaluating and improving multilingual voice AI.
 
@@ -51,7 +51,7 @@ The platform is built around three fundamental questions.
 
 ---
 
-## 🎯 Who Is It For?
+##  Who Is It For?
 
 | User | Application |
 |---|---|
@@ -64,7 +64,7 @@ The platform is built around three fundamental questions.
 
 ---
 
-## 🚀 Core Features
+##  Core Features
 
 ### 01. Multilingual Voice Playground
 
@@ -155,7 +155,7 @@ Generated audio can be downloaded separately for further investigation.
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 ```mermaid
 flowchart TD
@@ -177,7 +177,7 @@ flowchart TD
 
 ---
 
-## 📊 Evaluation Methodology
+##  Evaluation Methodology
 
 ### Word Error Rate
 
@@ -228,7 +228,7 @@ Similarly, acoustic characteristics alone cannot reliably establish a speaker's 
 
 ---
 
-## 🛠️ Technology Stack
+##  Technology Stack
 
 | Layer | Technology |
 |---|---|
@@ -245,7 +245,7 @@ Similarly, acoustic characteristics alone cannot reliably establish a speaker's 
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```text
 AwaazLab/
@@ -287,7 +287,7 @@ AwaazLab/
 
 ---
 
-## ⚙️ Getting Started
+##  Getting Started
 
 ### Prerequisites
 
@@ -361,7 +361,7 @@ python -m backend.main
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 Run the offline test suite:
 
@@ -386,7 +386,7 @@ Live model performance benchmarks will be documented separately after controlled
 
 ---
 
-## 🔐 Privacy and Responsible Usage
+## Privacy and Responsible Usage
 
 - API credentials are handled by the backend.
 - API keys should never be committed to GitHub.
@@ -400,7 +400,7 @@ The current prototype is designed for local, single-user operation.
 
 ---
 
-## 🗺️ Development Roadmap
+##  Development Roadmap
 
 ### Phase 1 — Core Voice Evaluation
 
@@ -436,7 +436,7 @@ The current prototype is designed for local, single-user operation.
 
 ---
 
-## 🔬 Research Direction
+##  Research Direction
 
 AwaazLab aims to investigate three key research questions.
 
@@ -450,20 +450,9 @@ The long-term objective is to establish a reproducible evaluation framework for 
 
 ---
 
-## 👩‍💻 Developer
+##  Developer
 
 **Divya P. Nehete**
-
-B.Tech — Electronics and Telecommunication Engineering  
-Cummins College of Engineering for Women, Pune
-
-BSc Data Science — IIT Madras
-
-Areas of Interest: Generative AI, Machine Learning, NLP, Speech AI and Digital Signal Processing.
-
-[![GitHub](https://img.shields.io/badge/GitHub-Divya02--coder-181717?style=for-the-badge&logo=github)](https://github.com/Divya02-coder)
-
----
 
 <div align="center">
 
