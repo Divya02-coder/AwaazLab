@@ -1,0 +1,111 @@
+@import "tailwindcss";
+body {
+  background: #f5f6f2;
+  color: #152e2c;
+  font-family: system-ui, sans-serif;
+}
+section {
+  background: white;
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid #dde3de;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+small {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #087368;
+  font-weight: 700;
+}
+h2 {
+  font-weight: 650;
+  font-size: 20px;
+}
+p {
+  color: #536562;
+}
+button,
+a {
+  border: 1px solid #cad8d5;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button[aria-pressed="true"],
+button:hover,
+a:hover {
+  background: #d9f7ed;
+  color: #00594a;
+}
+button.primary {
+  margin: 14px 0;
+  width: 100%;
+  background: #00665c;
+  color: white;
+  padding: 14px;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+textarea {
+  width: 100%;
+  background: #fafbf9;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #cad8d5;
+  line-height: 1.7;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+select,
+.upload {
+  cursor: pointer;
+  background: #f8faf9;
+  color: #234740;
+  border: 1px solid #cad8d5;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+select {
+  display: block;
+  width: 100%;
+  margin: 6px 0 12px;
+}
+textarea {
+  font-size: 16px;
+  font-weight: 400;
+  margin: 6px 0 12px;
+}
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 55px;
+}
+.wave i {
+  flex: 1;
+  background: #0c8979;
+  border-radius: 5px;
+}
+button[aria-pressed="true"]:disabled {
+  opacity: 1;
+  cursor: default;
+}
+button:disabled {
+  cursor: default;
+}
+blockquote {
+  background: #edf7f3;
+  padding: 12px;
+  border-left: 3px solid #00665c;
+}
+fieldset {
+  min-width: 0;
+}

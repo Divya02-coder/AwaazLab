@@ -1,0 +1,14 @@
+.env*
+.venv/
+venv/
+node_modules/
+dist/
+__pycache__/
+*.wav
+awaaz-*.json
+*.pyc
+*.mp3
+*.webm
+*.flac
+.pytest_cache/
+.ruff_cache/
