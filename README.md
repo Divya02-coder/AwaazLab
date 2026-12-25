@@ -1,38 +1,476 @@
-# AwaazLab
-A local React + FastAPI workbench for testing Indian language speech synthesis with Bulbul v4 Pro and Saaras v4. Try English, Hindi or Marathi. Preserve the original and investigate a discrepancy with a controlled second take.
+<div align="center">
 
-## Windows quick start
-Use Python 3.11 and, for a Git checkout, Node 22.12+ with npm. The release ZIP includes the built interface and skips Node. From Command Prompt in this directory run
+# 🎙️ AwaazLab
 
-    run.cmd
+### Who tests the voice behind the AI?
 
-The launcher installs Python dependencies into .venv and builds React if dist is absent. Paste the key at the hidden prompt or supply SARVAM_API_KEY in your local environment. Open http://127.0.0.1:8000 and use Ctrl+C to stop. Keep API keys outside source files. Preview model access is required. For subsequent launches without dependency installation run
+An AI-powered evaluation and reliability platform for multilingual voice systems in India.
 
-    .venv\Scripts\python.exe -m backend.main
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TailwindCSS](https://img.shields.io/badge/TailwindCSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Sarvam AI](https://img.shields.io/badge/Sarvam_AI-Bulbul_v4_Pro-FF6B35?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Under_Development-success?style=for-the-badge)
 
-After editing the React source or pulling updates, run these in CMD before restarting
+**Detect discrepancies • Investigate failures • Evaluate improvements**
 
-    cd frontend
-    npm ci
-    npm run build
-    cd ..
+Built for the Sarvam AI Hackathon | Beta Testers Track
 
-## Experiments
-* Text — choose one of eight stress cases. Try the payment case. Generate once, listen, then check the transcript. Compare amount digits and mark your judgement in the notes.
-* Voice — record up to 29 seconds or upload a browser-decodable file (up to 10 MB and 30 seconds). Select language before recording. Listen, transcribe and correct the script before generation. The recording is a reference for comparison. Bulbul uses a preset speaker.
-* Delivery — Auto uses a small text keyword list. Plain sends the script unchanged, including any manually entered tags. For a clean comparison use only one tag source. Listen for changes in delivery.
-* Investigate — supported test amounts can be written in words. Otherwise tagged scripts can be compared with their untagged version. Review the proposed script before requesting take B. Unsupported cases get no speculative fix. Replay both and verify the meaning and tone by ear.
-* Export — save each generated WAV and the JSON report with settings, request IDs, transcripts, timing and notes. The report excludes audio, including the original recording. Save before replacing a case or take. Keep reports private.
+</div>
 
-## Interpretation
-WER uses token-level edit distance against each take's own script, ignoring supported tags and punctuation. It can exceed 100%. Scripts that change between A and B have different references. Compare their meaning manually. Digit checks normalize Indic digits and comma separators, retain leading zeroes and decimals, and do not understand number words. A mismatch can arise in TTS, STT or formatting. Confirm discrepancies by listening.
+---
 
-Acoustic measures use PCM audio, median autocorrelation pitch (75–400 Hz search), RMS dBFS and frame percentage below a relative quiet threshold with a fixed floor. Pitch can be unavailable or incorrect for noise or whispers. Recording gain and speaker differences matter. Neither measurements nor keyword suggestions are validated emotion recognition. No voice cloning or autonomous root cause attribution is performed.
+## 🌍 The Problem
 
-## Privacy and cost
-Use only consented audio and synthetic examples. The browser converts recordings to mono 16 kHz WAV locally. Transcribe sends audio through the local backend to Sarvam. Generate sends script and settings. Check sends generated audio. Each button makes one model request without automatic retries. Playback and export are local. Generated clips remain in memory for ten takes or until shutdown. This is a single-user localhost app.
+Imagine a banking voice assistant reading ₹1,50,000 as ₹15,000.
 
-## Offline tests
-    .venv\Scripts\python.exe -m unittest discover -s tests -v
+Imagine a customer support assistant responding cheerfully to a frustrated customer.
 
-Tests use mocked SDK responses and synthetic audio. They do not verify account entitlements. For 403 check key permissions. For 422 check Pro access and settings. For 429 wait before retrying.
+Imagine a multilingual voice system struggling with a sentence as simple as:
+
+> माझ्या account मधून ₹२,५०० debit झाले पण transaction successful नाही झालं.
+
+AI-generated speech can sound natural while conveying incorrect information, inappropriate tone or unclear pronunciation.
+
+These problems become particularly challenging in India's multilingual environment, where regional languages, English, financial terminology and numerical expressions frequently appear within the same conversation.
+
+Manually evaluating thousands of generated audio samples is expensive, inconsistent and difficult to scale.
+
+## 💡 Introducing AwaazLab
+
+AwaazLab is a developer-focused platform for testing, evaluating and improving multilingual voice AI.
+
+It combines speech synthesis, speech recognition, digital signal processing and reproducible testing to help developers investigate how voice models behave under real-world Indian language scenarios.
+
+The platform is built around three fundamental questions.
+
+- **What was the AI supposed to say?**
+- **What did the AI actually say?**
+- **How did the AI sound while saying it?**
+
+---
+
+## 🎯 Who Is It For?
+
+| User | Application |
+|---|---|
+| AI Researchers | Voice model benchmarking and failure analysis |
+| Voice AI Developers | Pre-deployment quality assurance |
+| Banking & FinTech | Financial amount and numerical verification |
+| Customer Support | Speech clarity and delivery evaluation |
+| EdTech Platforms | Multilingual educational narration |
+| Model Engineering Teams | Reproducible feedback and regression testing |
+
+---
+
+## 🚀 Core Features
+
+### 01. Multilingual Voice Playground
+
+Generate and evaluate speech using Sarvam Bulbul v4 Pro.
+
+- Text-based speech generation
+- Live microphone recording
+- Audio file upload
+- English, Hindi and Marathi presets
+- Emotion and delivery controls
+- Audio playback and downloading
+- Keyword-based delivery suggestions
+
+### 02. Bharat Stress Test 🇮🇳
+
+A collection of challenging Indian language test cases designed to investigate voice model behaviour.
+
+| Category | Example |
+|---|---|
+| Indian Currency | ₹1,500 |
+| Hindi-English | आपका ₹1,250 का payment सफल हो गया है। |
+| Marathi Currency | तुमच्या खात्यात ₹१,५०० जमा झाले आहेत. |
+| Leading Zeros | 004821 |
+| Marathi-English | तुमची appointment उद्या सकाळी ८ वाजता आहे. |
+| Indian Locations | Your ticket to पुणे is confirmed. |
+| Critical Instructions | सावधान! अपना OTP किसी को न बताएं। |
+| Expressive Speech | Whispered delivery |
+
+Eight curated test cases are currently available.
+
+### 03. Human vs AI Acoustic Analysis
+
+Record human speech, generate a synthetic version and compare their acoustic characteristics.
+
+Implemented measurements include:
+
+- Fundamental frequency estimation
+- RMS audio energy
+- Quiet-frame percentage
+- Speech duration
+- Audio amplitude visualization
+
+These measurements provide evidence about vocal delivery and help users investigate differences between human and synthetic speech.
+
+### 04. Speech Accuracy Evaluation
+
+Generated speech is transcribed using Sarvam Saaras v4 and compared against its reference script.
+
+The evaluation includes:
+
+- Word Error Rate (WER)
+- Word substitutions
+- Insertions and deletions
+- Numerical discrepancies
+- Indian numeral normalization
+- Leading-zero preservation checks
+
+### 05. Controlled A/B Testing
+
+AwaazLab supports controlled experiments to investigate potential speech generation failures.
+
+**Original input**
+
+> Your payment of ₹1,500 was received.
+
+**Alternative input**
+
+> Your payment of one thousand five hundred rupees was received.
+
+Developers can generate both versions, compare their audio, inspect transcripts and document which representation performs better.
+
+### 06. Reproducible Evaluation Reports
+
+Export structured JSON reports containing:
+
+- Original input
+- Model configuration
+- Generated transcripts
+- Request IDs
+- API warnings
+- Generation latency
+- Acoustic measurements
+- Numerical discrepancies
+- Listener observations
+- A/B comparison results
+
+Generated audio can be downloaded separately for further investigation.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    A[Text Input] --> D[Voice Configuration]
+    B[Human Voice Input] --> C[Saaras v4 Transcription]
+    B --> H[Acoustic Analysis]
+    C --> D
+    D --> E[Bulbul v4 Pro]
+    E --> F[Generated Speech]
+    F --> G[Saaras v4 Transcription]
+    F --> H
+    G --> I[Accuracy and Entity Evaluation]
+    H --> J[Evaluation Dashboard]
+    I --> J
+    J --> K[Controlled A/B Testing]
+    J --> L[JSON Feedback Report]
+    K --> E
+```
+
+---
+
+## 📊 Evaluation Methodology
+
+### Word Error Rate
+
+Word Error Rate measures the difference between the reference script and the generated speech transcript.
+
+$$
+WER = \frac{S + D + I}{N} \times 100
+$$
+
+Where:
+
+- S = Substitutions
+- D = Deletions
+- I = Insertions
+- N = Total words in the reference
+
+### RMS Energy
+
+RMS energy provides a measure of audio signal amplitude.
+
+$$
+RMS = \sqrt{\frac{1}{N}\sum_{n=1}^{N}x[n]^2}
+$$
+
+### Pitch Estimation
+
+Fundamental frequency is estimated using an autocorrelation-based approach over short audio frames.
+
+### Numerical Verification
+
+The evaluation engine compares numerical expressions after normalizing supported Indic digits and comma separators, while preserving decimal values and leading zeros.
+
+### Evaluation Integrity
+
+AwaazLab treats speech recognition discrepancies as signals requiring investigation.
+
+A transcript mismatch may originate from:
+
+- Speech synthesis errors
+- Speech recognition errors
+- Text normalization differences
+- Alternative valid representations
+- Language-specific pronunciation
+
+Human listening remains an important verification step.
+
+Similarly, acoustic characteristics alone cannot reliably establish a speaker's emotional state.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Tailwind CSS, Vite |
+| Backend | Python, FastAPI |
+| Text-to-Speech | Sarvam Bulbul v4 Pro |
+| Speech-to-Text | Sarvam Saaras v4 |
+| Signal Processing | NumPy, Python Wave |
+| Audio Recording | MediaRecorder API |
+| Audio Processing | Web Audio API |
+| API Validation | Pydantic |
+| Testing | Python Unittest, FastAPI TestClient |
+| Reporting | JSON, WAV |
+
+---
+
+## 📁 Project Structure
+
+```text
+AwaazLab/
+│
+├── backend/
+│   ├── main.py
+│   ├── services/
+│   │   ├── tts.py
+│   │   ├── stt.py
+│   │   └── llm.py
+│   │
+│   ├── evaluation/
+│   │   ├── accuracy.py
+│   │   ├── audio_metrics.py
+│   │   ├── entity_checker.py
+│   │   └── optimizer.py
+│   │
+│   └── simulation/
+│       └── noise.py
+│
+├── frontend/
+│   ├── src/
+│   │   ├── main.jsx
+│   │   ├── audio.js
+│   │   ├── cases.js
+│   │   └── style.css
+│   ├── package.json
+│   └── vite.config.js
+│
+├── tests/
+│   ├── test_pipeline.py
+│   └── test_voice.py
+│
+├── requirements.txt
+├── run.cmd
+├── .gitignore
+└── README.md
+```
+
+---
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- Python 3.11
+- Node.js 22.12+ and npm
+- Git
+- Sarvam AI API key
+- Bulbul v4 Pro preview access
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Divya02-coder/AwaazLab.git
+cd AwaazLab
+```
+
+### 2. Quick Start — Windows
+
+```cmd
+run.cmd
+```
+
+The launcher creates a virtual environment, installs Python dependencies, builds the frontend when required and starts the application.
+
+Enter your Sarvam API key when prompted.
+
+### 3. Manual Installation
+
+Create and activate a virtual environment.
+
+```cmd
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+```
+
+Install backend dependencies.
+
+```cmd
+python -m pip install -r requirements.txt
+```
+
+Build the frontend.
+
+```cmd
+cd frontend
+npm ci
+npm run build
+cd ..
+```
+
+Start the backend.
+
+```cmd
+python -m backend.main
+```
+
+### 4. Access the Application
+
+- Application — http://127.0.0.1:8000
+- API Documentation — http://127.0.0.1:8000/docs
+
+---
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/clips` | Generate speech and calculate acoustic metrics |
+| POST | `/api/reference` | Transcribe and analyse human audio |
+| POST | `/api/clips/{clip_id}/review` | Evaluate generated speech and suggest controlled experiments |
+
+---
+
+## 🧪 Testing
+
+Run the offline test suite:
+
+```cmd
+python -m unittest discover -s tests -v
+```
+
+The test suite covers:
+
+- Input validation
+- API integration using mocked responses
+- Word error calculations
+- Numerical discrepancy detection
+- Pitch estimation
+- Audio validation
+- Controlled text rewriting
+- API retry behaviour
+
+**Current development checkpoint:** Eight offline tests passed.
+
+Live model performance benchmarks will be documented separately after controlled evaluation.
+
+---
+
+## 🔐 Privacy and Responsible Usage
+
+- API credentials are handled by the backend.
+- API keys should never be committed to GitHub.
+- Microphone recordings remain local until transcription is requested.
+- Generated clips are temporarily retained in server memory.
+- Evaluation reports exclude raw audio.
+- Model requests are explicitly triggered by the user.
+- Only synthetic or consented recordings should be used.
+
+The current prototype is designed for local, single-user operation.
+
+---
+
+## 🗺️ Development Roadmap
+
+### Phase 1 — Core Voice Evaluation
+
+- [x] React and FastAPI integration
+- [x] Bulbul v4 Pro speech synthesis
+- [x] Saaras v4 transcription
+- [x] Word Error Rate calculation
+- [x] Numerical discrepancy detection
+- [x] JSON report generation
+
+### Phase 2 — Acoustic Intelligence
+
+- [x] Human voice recording
+- [x] Audio file upload
+- [x] Pitch estimation
+- [x] RMS energy analysis
+- [x] Quiet-frame measurement
+- [x] Controlled A/B testing
+- [ ] Multilingual speech emotion recognition
+- [ ] Speaker-normalized acoustic comparison
+- [ ] Context-aware emotion prediction using Sarvam LLM
+
+### Phase 3 — Automated Voice Reliability
+
+- [ ] Automated multilingual batch benchmarking
+- [ ] Background noise simulation
+- [ ] Emotion consistency evaluation
+- [ ] Intelligent failure investigation
+- [ ] Automated optimization recommendations
+- [ ] Model regression testing
+- [ ] Interactive analytics dashboard
+- [ ] Public deployment with usage controls
+
+---
+
+## 🔬 Research Direction
+
+AwaazLab aims to investigate three key research questions.
+
+1. How reliably can multilingual speech models preserve critical information across Indian languages and mixed-language conversations?
+
+2. How closely can synthetic speech reproduce human expressive delivery across different linguistic contexts?
+
+3. Can controlled modifications to text representation and voice configuration consistently improve speech reliability?
+
+The long-term objective is to establish a reproducible evaluation framework for Indian voice AI systems.
+
+---
+
+## 👩‍💻 Developer
+
+**Divya P. Nehete**
+
+B.Tech — Electronics and Telecommunication Engineering  
+Cummins College of Engineering for Women, Pune
+
+BSc Data Science — IIT Madras
+
+Areas of Interest: Generative AI, Machine Learning, NLP, Speech AI and Digital Signal Processing.
+
+[![GitHub](https://img.shields.io/badge/GitHub-Divya02--coder-181717?style=for-the-badge&logo=github)](https://github.com/Divya02-coder)
+
+---
+
+<div align="center">
+
+### AwaazLab
+
+**Making multilingual voice AI measurable, testable and reliable.**
+
+Built for India's linguistic diversity 🇮🇳
+
+</div>
