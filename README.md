@@ -10,7 +10,7 @@ An AI-powered evaluation and reliability platform for multilingual voice systems
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![Sarvam AI](https://img.shields.io/badge/Sarvam_AI-Bulbul_v4_Pro-FF6B35?style=for-the-badge)
+![Sarvam AI](https://img.shields.io/badge/Sarvam_AI-Sarvam's_latest_TTS_model-FF6B35?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Under_Development-success?style=for-the-badge)
 
 **Detect discrepancies • Investigate failures • Evaluate improvements**
