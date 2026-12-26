@@ -1,3 +1,4 @@
+import { Planner, Investigator } from "./Advisor";
 import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { cases, suggest } from "./cases";
@@ -52,6 +53,7 @@ function App() {
     [busy, setBusy] = useState(""),
     [error, fail] = useState(""),
     [takes, save] = useState([]);
+  const [advice, setAdvice] = useState(null);
   const recorder = useRef(null);
   const [name, language_code, speaker] = cases[index];
   const tone =
@@ -59,6 +61,7 @@ function App() {
   const script = (tone ? "<" + tone + ">" : "") + text;
   const blocked = !!busy;
   function clear() {
+    setAdvice(null);
     record("");
     reference(null);
     write("");
@@ -123,6 +126,8 @@ function App() {
       const clip = await post("clips", { text: sent, language_code, speaker });
       const take = {
         ...clip,
+        delivery_plan: trial ? null : advice,
+        delivery_selection: trial ? "controlled retry" : style,
         note: "",
         timestamp: new Date().toISOString(),
         parent: trial ? takes[0].id : null,
@@ -158,11 +163,15 @@ function App() {
         <small>VOICE TESTING &nbsp; / &nbsp; 01</small>
       </header>
       <div className="my-7">
-        <small>BULBUL V4 PRO &nbsp; + &nbsp; SAARAS V4</small>
+        <small>
+          BULBUL V4 PRO &nbsp; + &nbsp; SAARAS V4 &nbsp; + &nbsp; SARVAM 105B
+        </small>
         <h1 className="text-4xl font-semibold tracking-tight my-2">
           Voice playground
         </h1>
-        <p>Compare what you wrote or recorded with what the AI said.</p>
+        <p>
+          Plan the delivery, listen to the voice and investigate discrepancies.
+        </p>
       </div>
       <div role="status" className="mb-3">
         {busy && busy + "…"}
@@ -291,9 +300,23 @@ function App() {
               <textarea
                 rows="3"
                 value={text}
-                onChange={(e) => write(e.target.value)}
+                onChange={(e) => {
+                  setAdvice(null);
+                  write(e.target.value);
+                }}
               />
             </label>
+            <Planner
+              current={advice}
+              text={text}
+              selected={style}
+              apply={direct}
+              load={() =>
+                work("Planning delivery", async () =>
+                  setAdvice(await post("plan", { text, language_code })),
+                )
+              }
+            />
             <label>
               Delivery
               <select value={style} onChange={(e) => direct(e.target.value)}>
@@ -418,6 +441,22 @@ function App() {
                     </p>
                   </>
                 )}
+                {r && (
+                  <Investigator
+                    busy={blocked}
+                    value={t.investigation}
+                    run={() =>
+                      work("Investigating", async () =>
+                        patch(i, {
+                          investigation: await post(
+                            "clips/" + t.id + "/investigate",
+                            {},
+                          ),
+                        }),
+                      )
+                    }
+                  />
+                )}
                 <textarea
                   rows="2"
                   aria-label={"Listener notes " + i}
@@ -429,7 +468,7 @@ function App() {
             ))}
           </section>
           <section>
-            <h2>03 &nbsp; Investigate</h2>
+            <h2>03 &nbsp; Controlled retry</h2>
             {!takes[0]?.review ? (
               <p className="mt-2">
                 Check the transcript to look for a controlled retry.
