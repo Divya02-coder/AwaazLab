@@ -1,0 +1,17 @@
+[build]
+  command = "npm ci --prefix web && npm run build --prefix web && npm test --prefix web"
+  publish = "web/dist"
+  functions = "web/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Content-Security-Policy = "default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob: data: 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
