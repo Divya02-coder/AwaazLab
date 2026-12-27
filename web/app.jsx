@@ -1,3 +1,5 @@
+import { Notice } from "./Notice.jsx";
+import { Audit } from "./Audit.jsx";
 import {
   voices,
   validVoice,
@@ -818,7 +820,35 @@ function App() {
                       </div>
                     </details>
                   )}
+                  <Notice
+                    key={lang}
+                    lang={lang}
+                    api={api}
+                    request={request}
+                    apply={(s) => {
+                      change(s);
+                      reference(null);
+                      pin(null);
+                      msg(
+                        "Notice loaded. Check the script before generating speech.",
+                      );
+                    }}
+                  />
                   <Tools d={d} lang={lang} api={api} request={request} />
+                  <Audit
+                    key={JSON.stringify([
+                      lang,
+                      d.script,
+                      d.transcript,
+                      d.origin,
+                      d.generation?.id,
+                    ])}
+                    d={d}
+                    lang={lang}
+                    api={api}
+                    request={request}
+                    download={download}
+                  />
                   <div className="duo settings">
                     {select(
                       d.tone,

@@ -877,9 +877,47 @@ section,
     margin: 14px 0 0;
   }
 }
-@media(max-width:480px){
- nav button svg{display:none}
- nav{justify-content:space-between;gap:0}
- nav button{font-size:clamp(11px,3.15vw,13px);padding:12px 1px}
- .voiceChoice select{font-size:14px}
+@media (max-width: 480px) {
+  nav button svg {
+    display: none;
+  }
+  nav {
+    justify-content: space-between;
+    gap: 0;
+  }
+  nav button {
+    font-size: clamp(11px, 3.15vw, 13px);
+    padding: 12px 1px;
+  }
+  .voiceChoice select {
+    font-size: 14px;
+  }
+}
+.progressNote,
+.testNotes {
+  background: #edf8f4;
+  color: #10594f;
+  padding: 14px 18px;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.progressNote {
+  font-weight: 650;
+  border-left: 4px solid #158778;
+}
+.testNotes label {
+  display: block;
+  margin: 12px 0;
+}
+.testNotes textarea,
+.testNotes select,
+.tools textarea,
+.tools input[type="file"] {
+  max-width: 100%;
+  width: 100%;
+}
+.audit p,
+.tools button {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }

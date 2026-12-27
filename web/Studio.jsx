@@ -106,6 +106,8 @@ export function Studio({ enterLab, secret, request, download, inspect, work }) {
     [votes, vote] = useState({}),
     [show, reveal] = useState(false),
     [note, write] = useState("");
+  const [help, assistance] = useState(""),
+    [friction, describe] = useState("");
   const pair = demos.filter((x) => x.i === i);
   if (rev) pair.reverse();
   const missing = pair.filter((x) => !clips[x.code]);
@@ -136,6 +138,9 @@ export function Studio({ enterLab, secret, request, download, inspect, work }) {
     };
   }, []);
   function reset(n) {
+    if (n === i && !show) return;
+    assistance("");
+    describe("");
     choose(n);
     newResponse(crypto.randomUUID());
     mark({});
@@ -161,6 +166,7 @@ export function Studio({ enterLab, secret, request, download, inspect, work }) {
       question: "Does digit grouping change the spoken amount?",
       language: languages[i][1],
       reviewerNote: note,
+      usability: { help, friction },
       takes: pair.map(({ code }, j) => {
         const { audio, ...meta } = clips[code];
         return {
@@ -216,6 +222,25 @@ export function Studio({ enterLab, secret, request, download, inspect, work }) {
           <>
             {complete && (
               <>
+                <div className="progressNote" role="status">
+                  {show
+                    ? !votes[pair[0].code]
+                      ? "Evidence only · no answers recorded"
+                      : pair.every((x) => votes[x.code] === "₹1,500")
+                        ? "Both answers match the intended ₹1,500. Compare the transcripts below."
+                        : "Both scripts intended ₹1,500. Replay the unclear or different take before reporting an issue."
+                    : (() => {
+                        const k = pair.findIndex(
+                          (x) => !listened[x.code] || !votes[x.code],
+                        );
+                        return k < 0
+                          ? "Ready · reveal both takes to check your answers."
+                          : (listened[pair[k].code]
+                              ? "Choose an amount for "
+                              : "Play to the end · ") +
+                              (k ? "Take B" : "Take A");
+                      })()}
+                </div>
                 <div className="cols">
                   {pair.map(({ code }, j) => {
                     const o = clips[code],
@@ -333,6 +358,39 @@ export function Studio({ enterLab, secret, request, download, inspect, work }) {
                         A single pair cannot establish a systematic effect.
                       </p>
                     </div>
+                    {votes[pair[0].code] && (
+                      <div className="testNotes">
+                        <h3>How did the test go?</h3>
+                        <label>
+                          Could you finish without help?
+                          <select
+                            value={help}
+                            onChange={(e) => assistance(e.target.value)}
+                          >
+                            <option value="">Optional</option>
+                            <option>Yes, independently</option>
+                            <option>I needed help</option>
+                          </select>
+                        </label>
+                        <label>
+                          What surprised you or slowed you down?
+                          <textarea
+                            maxLength={500}
+                            value={friction}
+                            onChange={(e) => describe(e.target.value)}
+                            placeholder="Leave out names and personal details"
+                          />
+                        </label>
+                        <p>
+                          These optional notes stay in this tab until you
+                          export. Send the file privately to the tester
+                          coordinator.
+                        </p>
+                        <button className="primary" onClick={report}>
+                          Save listening review
+                        </button>
+                      </div>
+                    )}
                     <Findings
                       clips={clips}
                       download={download}

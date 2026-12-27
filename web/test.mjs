@@ -247,3 +247,92 @@ assert.equal(stats.rows[1].unclear, 1);
 console.log(
   "Speaker pin, controlled voice comparison and listener aggregation passed",
 );
+
+const modelRequest = (action, body = {}, key = "fixture") =>
+  handler(
+    new Request("https://lab.test/api/" + action, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-lab-key": key },
+      body: JSON.stringify({ lang: "en-IN", ...body }),
+    }),
+  );
+const pairText = { text: "Pay ₹1,500", transcript: "Pay ₹15,000" };
+for (const route of ["prism", "second", "dictate", "notice"]) {
+  assert(config.path.includes("/api/" + route));
+  assert.equal((await modelRequest(route, {}, "")).status, 401);
+}
+assert.equal((await modelRequest("prism")).status, 400);
+assert.equal(
+  (await modelRequest("notice", { job: "../not-a-job" })).status,
+  400,
+);
+assert.equal((await modelRequest("notice", { image: "invalid" })).status, 400);
+assert.equal((await modelRequest("dictate", { audio: "invalid" })).status, 400);
+const answer = {
+  choice: "changed",
+  probabilities: { changed: 0.89, preserved: 0.11 },
+};
+globalThis.fetch = async (url, { body, headers }) => {
+  assert.equal(headers["api-subscription-key"], "fixture");
+  const path = new URL(url).pathname;
+  if (path === "/v2/dictate") {
+    assert(body.get("file"));
+    assert.equal(body.get("language_code"), "en-IN");
+    assert(!body.has("mode"));
+    return Response.json({
+      transcript: "Pay fifteen hundred",
+      text: "Pay 1500",
+      degraded: null,
+    });
+  }
+  if (path === "/v2/systemone") {
+    const p = JSON.parse(body);
+    assert.equal(p.model, "sarvam-prism");
+    assert(
+      p.questions.outcome.criteria.absent &&
+        p.questions.numbers.criteria.changed,
+    );
+    return Response.json({ answers: { numbers: answer, outcome: answer } });
+  }
+  if (path === "/v2/chat/completions") {
+    assert.equal(JSON.parse(body).model, "gemma4");
+    return Response.json({
+      choices: [{ message: { content: "Replay amount" } }],
+    });
+  }
+  if (path === "/doc-ai/v1/job/parse") {
+    assert(body.get("file"));
+    assert.equal(body.get("model"), "sarvam-vision-v1");
+    return Response.json({ job_id: "abcdefgh" });
+  }
+  if (path === "/doc-ai/v1/job/abcdefgh/status")
+    return Response.json({ status: "completed" });
+  if (path === "/doc-ai/v1/job/abcdefgh/results")
+    return Response.json({
+      documents: [
+        { pages: [{ blocks: [{ text: "Payment" }, { text: "received" }] }] },
+      ],
+    });
+  throw Error("unexpected route");
+};
+const modelJSON = async (...args) => (await modelRequest(...args)).json();
+assert.equal(
+  (await modelJSON("prism", pairText)).results.numbers.probability,
+  0.89,
+);
+assert.equal((await modelJSON("second", pairText)).note, "Replay amount");
+assert.equal(
+  (await modelJSON("dictate", { audio: "UklGRg==" })).edited,
+  "Pay 1500",
+);
+const parsed = await modelJSON("notice", { image: "iVBORw0KGgo=" });
+assert.equal(parsed.job, "abcdefgh");
+assert.equal((await modelJSON("notice", parsed)).text, "Payment\nreceived");
+globalThis.fetch = async () => Response.json({ status: "pending" });
+assert.equal((await modelJSON("notice", parsed)).pending, true);
+assert.equal((await modelRequest("prism", pairText)).status, 502);
+globalThis.fetch = async () => Response.json({ status: "partially_completed" });
+assert.equal((await modelJSON("notice", parsed)).failed, true);
+console.log(
+  "Prism, Dictate, Token Factory and Document AI mocked contract checks passed",
+);

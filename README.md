@@ -2,7 +2,7 @@
 
 #  AwaazLab
 
-### Who tests the voice behind the AI?
+### Did the customer hear ₹1,500 or ₹15,000?
 
 [**Open AwaazLab →**](https://awaazlab.netlify.app/) · [Voice lab](https://awaazlab.netlify.app/#lab) · [Try a 30-second test](#try-it-in-30-seconds) · [Run locally](#getting-started)
 
@@ -22,6 +22,10 @@ Built for the Sarvam AI Hackathon | Beta Testers Track
 
 ---
 
+## What a voice QA team can learn in a minute
+
+A bank needs to know whether a listener heard the right amount. A transcript can have high word error even when the value survives. **Four of our six saved transcripts triggered a digit alert because the amount was written in words.** The recordings let anyone check that interpretation. [Read the six observations](web/FINDINGS.md).
+
 ## Start with a blind listening test
 
 **[English](https://awaazlab.netlify.app/#demos/en-IN) · [हिन्दी](https://awaazlab.netlify.app/#demos/hi-IN) · [मराठी](https://awaazlab.netlify.app/#demos/mr-IN)**
@@ -29,6 +33,28 @@ Built for the Sarvam AI Hackathon | Beta Testers Track
 Listen to both recordings to the end, choose the amounts you heard, then reveal the scripts. **Skip to evidence** bypasses the listening vote. The order of A and B is randomized. Replay and exports require no API key.
 
 Use **Copy blind test link** to invite a fluent listener. Have them return their feedback JSON privately. **Combine listener reviews** processes up to 50 files locally, rejects skipped and incomplete responses, and counts each response ID once. This checks for duplicate exports, not unique people. Only share notes you are comfortable disclosing.
+
+### Run a first-use test
+
+Ask permission to record the screen and share a public link before starting. Hide notifications. Give a new listener just one task, “Find out whether both messages say the same amount.” Avoid coaching or disclosing the answer. Observe where they hesitate. After reveal, ask them to fill **How did the test go?** and **Save listening review**. The app does not record their screen. Keep the JSON private and ask separately before quoting comments. Check the recording link in a signed-out window.
+
+## Trace a discrepancy from a notice to a spoken message
+
+In [Voice lab](https://awaazlab.netlify.app/#lab), a reviewer can isolate where a change first appears. Use synthetic examples. Each live action consumes the connected account’s credits.
+
+| Stage | Action | What to inspect |
+|---|---|---|
+| Source | **Import a notice** with Document AI | Send a redacted PNG or JPEG of a single notice. Verify OCR before replacing the script. Check an existing job again if needed. |
+| Localization | **Translate** with Mayura / Sarvam Translate | Confirm amounts, names and negation with a fluent reader. |
+| Delivery | Ask Sarvam 105B for a delivery suggestion | Check the tone before synthesis. |
+| Audio | Generate with Bulbul, transcribe with Saaras | Replay the recording alongside the unedited transcript. |
+| Editing | **Check meaning → Compare with Dictate** | Compare raw recognition and edited text from the same clip, up to 30 seconds. If finishing fails, do not treat the fallback as an edit. |
+| Decision | **Check with Prism** | Inspect separate number and outcome labels. A probability describes a model prediction, never a measured listener success rate. |
+| Cross-check | **Second opinion · Gemma 4** via Token Factory | Ask a separate model to quote the difference. Export the selected comparison as JSON and listen before assigning a cause. |
+
+**Try a controlled failure first.** Open the English payment example, check the extra zero in the transcript, then correct the amount. No API key is needed for the local check. With a key, compare Prism and Gemma 4 before and after the correction. Export before editing because changes reset the review.
+
+The new Document AI, Dictate, Prism and Gemma 4 routes have mocked contract tests. The six published recordings provide live evidence for synthesis and transcription only. No independent listener results are claimed.
 
 ## Control the speaker
 
@@ -107,161 +133,7 @@ npm test --prefix web
 
 The local React and FastAPI edition uses `frontend/` and `backend/`. Its presets and API routes differ from the hosted edition.
 
-## The Problem
-
-Imagine a banking voice assistant reading ₹1,50,000 as ₹15,000.
-
-Imagine a customer support assistant responding cheerfully to a frustrated customer.
-
-Imagine a multilingual voice system struggling with a sentence as simple as:
-
-> माझ्या account मधून ₹२,५०० debit झाले पण transaction successful नाही झालं.
-
-AI-generated speech can sound natural while conveying incorrect information, inappropriate tone or unclear pronunciation.
-
-These problems become particularly challenging in India's multilingual environment, where regional languages, English, financial terminology and numerical expressions frequently appear within the same conversation.
-
-Manually evaluating thousands of generated audio samples is expensive, inconsistent and difficult to scale.
-
-##  Introducing AwaazLab
-
-AwaazLab is a developer-focused platform for testing, evaluating and improving multilingual voice AI.
-
-It combines speech synthesis, speech recognition, digital signal processing and reproducible testing to help developers investigate how voice models behave under real-world Indian language scenarios.
-
-The platform is built around three fundamental questions.
-
-- **What was the AI supposed to say?**
-- **What did the AI actually say?**
-- **How did the AI sound while saying it?**
-
----
-
-##  Who Is It For?
-
-| User | Application |
-|---|---|
-| AI Researchers | Voice model benchmarking and failure analysis |
-| Voice AI Developers | Pre-deployment quality assurance |
-| Banking & FinTech | Financial amount and numerical verification |
-| Customer Support | Speech clarity and delivery evaluation |
-| EdTech Platforms | Multilingual educational narration |
-| Model Engineering Teams | Reproducible feedback and regression testing |
-
----
-
-## Core features of the local edition
-
-### 01. Multilingual Voice Playground
-
-Generate and evaluate speech using Sarvam Bulbul v4 Pro.
-
-- Text-based speech generation
-- Live microphone recording
-- Audio file upload
-- English, Hindi and Marathi presets
-- Emotion and delivery controls
-- Audio playback and downloading
-- Keyword-based delivery suggestions
-
-### 02. Bharat Stress Test 🇮🇳
-
-A collection of challenging Indian language test cases designed to investigate voice model behaviour.
-
-| Category | Example |
-|---|---|
-| Indian Currency | ₹1,500 |
-| Hindi-English | आपका ₹1,250 का payment सफल हो गया है। |
-| Marathi Currency | तुमच्या खात्यात ₹१,५०० जमा झाले आहेत. |
-| Leading Zeros | 004821 |
-| Marathi-English | तुमची appointment उद्या सकाळी ८ वाजता आहे. |
-| Indian Locations | Your ticket to पुणे is confirmed. |
-| Critical Instructions | सावधान! अपना OTP किसी को न बताएं। |
-| Expressive Speech | Whispered delivery |
-
-Eight curated test cases are currently available.
-
-### 03. Human vs AI Acoustic Analysis
-
-Record human speech, generate a synthetic version and compare their acoustic characteristics.
-
-Implemented measurements include:
-
-- Fundamental frequency estimation
-- RMS audio energy
-- Quiet-frame percentage
-- Speech duration
-- Audio amplitude visualization
-
-These measurements provide evidence about vocal delivery and help users investigate differences between human and synthetic speech.
-
-### 04. Speech Accuracy Evaluation
-
-Generated speech is transcribed using Sarvam Saaras v4 and compared against its reference script.
-
-The evaluation includes:
-
-- Word Error Rate (WER)
-- Word substitutions
-- Insertions and deletions
-- Numerical discrepancies
-- Indian numeral normalization
-- Leading-zero preservation checks
-
-### 05. Controlled A/B Testing
-
-AwaazLab supports controlled experiments to investigate potential speech generation failures.
-
-**Original input**
-
-> Your payment of ₹1,500 was received.
-
-**Alternative input**
-
-> Your payment of one thousand five hundred rupees was received.
-
-Developers can generate both versions, compare their audio, inspect transcripts and document which representation performs better.
-
-### 06. Reproducible Evaluation Reports
-
-Export structured JSON reports containing:
-
-- Original input
-- Model configuration
-- Generated transcripts
-- Request IDs
-- API warnings
-- Generation latency
-- Acoustic measurements
-- Numerical discrepancies
-- Listener observations
-- A/B comparison results
-
-Generated audio can be downloaded separately for further investigation.
-
----
-
-## System Architecture
-
-```mermaid
-flowchart TD
-    A[Text Input] --> D[Voice Configuration]
-    B[Human Voice Input] --> C[Saaras v4 Transcription]
-    B --> H[Acoustic Analysis]
-    C --> D
-    D --> E[Bulbul v4 Pro]
-    E --> F[Generated Speech]
-    F --> G[Saaras v4 Transcription]
-    F --> H
-    G --> I[Accuracy and Entity Evaluation]
-    H --> J[Evaluation Dashboard]
-    I --> J
-    J --> K[Controlled A/B Testing]
-    J --> L[JSON Feedback Report]
-    K --> E
-```
-
----
+## Local edition reference
 
 ##  Evaluation Methodology
 
@@ -480,63 +352,13 @@ Live model performance benchmarks will be documented separately after controlled
 
 - API credentials are handled by the backend.
 - API keys should never be committed to GitHub.
-- Microphone recordings remain local until transcription is requested.
-- Generated clips are temporarily retained in server memory.
+- Live audio actions send clips to Sarvam. Use consented or synthetic clips only.
+- Published demo clips persist publicly. Keep private clips out of public reports.
 - Evaluation reports exclude raw audio.
 - Model requests are explicitly triggered by the user.
 - Only synthetic or consented recordings should be used.
 
 The FastAPI edition is intended for local, single-user operation.
-
----
-
-##  Development Roadmap
-
-### Phase 1 — Core Voice Evaluation
-
-- [x] React and FastAPI integration
-- [x] Bulbul v4 Pro speech synthesis
-- [x] Saaras v4 transcription
-- [x] Word Error Rate calculation
-- [x] Numerical discrepancy detection
-- [x] JSON report generation
-
-### Phase 2 — Acoustic Intelligence
-
-- [x] Human voice recording
-- [x] Audio file upload
-- [x] Pitch estimation
-- [x] RMS energy analysis
-- [x] Quiet-frame measurement
-- [x] Controlled A/B testing
-- [ ] Multilingual speech emotion recognition
-- [ ] Speaker-normalized acoustic comparison
-- [ ] Context-aware emotion prediction using Sarvam LLM
-
-### Phase 3 — Automated Voice Reliability
-
-- [x] Multilingual batch benchmarking in the web edition
-- [ ] Background noise simulation
-- [ ] Emotion consistency evaluation
-- [ ] Intelligent failure investigation
-- [ ] Automated optimization recommendations
-- [ ] Model regression testing
-- [ ] Interactive analytics dashboard
-- [x] Public web deployment with visitor-provided keys
-
----
-
-##  Research Direction
-
-AwaazLab aims to investigate three key research questions.
-
-1. How reliably can multilingual speech models preserve critical information across Indian languages and mixed-language conversations?
-
-2. How closely can synthetic speech reproduce human expressive delivery across different linguistic contexts?
-
-3. Can controlled modifications to text representation and voice configuration consistently improve speech reliability?
-
-The long-term objective is to establish a reproducible evaluation framework for Indian voice AI systems.
 
 ---
 
