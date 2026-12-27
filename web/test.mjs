@@ -135,3 +135,70 @@ for (const [route, field, expected] of [
 console.log(
   "Demo publishing, replay, duplicate protection and three language routes passed with mocks",
 );
+import { rewrite } from "./amounts.js";
+import { runTrial, outcome, mix } from "./trials.js";
+import { batch } from "./batch.js";
+for (const [i, d] of languages.slice(0, 3).entries()) {
+  for (const amount of ["₹१,५००", "₹1500", "₹15,000", "₹1,50,000"]) {
+    const s = "Pay " + amount;
+    assert.equal(compare(s, rewrite(s, i)).flag, false);
+    assert.equal(compare(rewrite(s, i), s).flag, false);
+  }
+}
+assert.equal(
+  compare(
+    "आपका ₹1,500 का payment सफल हो गया है।",
+    "आपका एक हज़ार पाँच सौ रुपये का payment सफल हो गया है।",
+  ).amountAlias,
+  "1500",
+);
+assert.equal(compare("Pay ₹1,500", "Pay fifteen thousand rupees").flag, true);
+assert.equal(
+  compare("Pay ₹1,500", "Do not pay one thousand five hundred rupees").flag,
+  true,
+);
+assert.equal(rewrite("₹1,500.50", 0), null);
+assert.equal(rewrite("₹1500 and ₹15000", 0), null);
+assert.equal(rewrite("004821", 0), null);
+assert.equal(
+  batch(
+    'script,transcript\n"₹1,500",₹15000\n"₹1,500","one thousand five hundred rupees"',
+  )[1].result.amountAlias,
+  "1500",
+);
+assert.throws(() => batch('script,transcript\n"hi",'));
+assert.throws(() => batch('script,transcript\n"hi,test'));
+assert.throws(() => batch("script,transcript\n" + "a,b\n".repeat(101)));
+const signal = Float32Array.from(
+  { length: 10000 },
+  (_, i) => 0.1 * Math.sin(i * 0.01),
+);
+const noisy = mix(signal, 10);
+assert.deepEqual(noisy, mix(signal, 10));
+const energy = (xs) => xs.reduce((a, b) => a + b * b, 0);
+assert.ok(
+  Math.abs(
+    10 *
+      Math.log10(energy(signal) / energy(noisy.map((v, i) => v - signal[i]))) -
+      10,
+  ) < 0.01,
+);
+const params = { script: "Pay ₹1,500", i: 0, speaker: "test", tone: "Plain" };
+const calls = [];
+const results = await runTrial(
+  params,
+  rewrite(params.script, 0),
+  async (route, payload) => {
+    calls.push(route);
+    return route === "voice"
+      ? { audio: payload.text }
+      : { transcript: calls.length === 2 ? "Pay ₹15,000" : payload.audio };
+  },
+  () => {},
+);
+assert.deepEqual(calls, ["voice", "listen", "voice", "listen"]);
+assert.match(outcome(results), /Only A/);
+assert.match(outcome(results.slice(0, 1)), /Incomplete/);
+console.log(
+  "Amount equivalence, counterexamples, CSV, 10 dB noise and paired retests passed",
+);

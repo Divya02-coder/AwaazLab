@@ -1,8 +1,11 @@
 // Decode the browser's recording locally. Send only a mono 16 kHz PCM WAV.
-export async function wav(blob) {
+export async function wav(blob, prepared) {
   const ctx = new AudioContext();
   try {
-    const input = await ctx.decodeAudioData(await blob.arrayBuffer());
+    const input = prepared
+      ? ctx.createBuffer(1, prepared.samples.length, prepared.rate)
+      : await ctx.decodeAudioData(await blob.arrayBuffer());
+    if (prepared) input.copyToChannel(prepared.samples, 0);
     if (input.duration > 30 || input.duration < 0.25)
       throw Error("Use a clip between 0.25 and 30 seconds.");
     const offline = new OfflineAudioContext(

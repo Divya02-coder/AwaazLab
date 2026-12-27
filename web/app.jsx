@@ -1,3 +1,4 @@
+import { Retest, Noise, Batch } from "./Retest.jsx";
 import { Studio, Tools } from "./Studio.jsx";
 import React, { useState as state, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -214,6 +215,7 @@ function Player({ encoded, metrics, script, lang, label }) {
   );
 }
 function verdict(r) {
+  if (r.amountAlias) return "Amount in words";
   if (r.flag && r.wording) return "Numbers + wording";
   if (r.wording) return "Check wording";
   if (r.flag) return "Check numbers";
@@ -227,7 +229,16 @@ function Score({ data: d }) {
         {[
           [r.wer === null ? "—" : r.wer + "%", "Word error rate"],
           [r.edits, "Word edits"],
-          [r.flag ? "Review" : r.expected.length ? "Match" : "None", "Numbers"],
+          [
+            r.amountAlias
+              ? "Equivalent"
+              : r.flag
+                ? "Review"
+                : r.expected.length
+                  ? "Match"
+                  : "None",
+            "Numbers",
+          ],
         ].map(([a, b]) => (
           <div key={b}>
             <strong className={a === "Review" ? "orange" : ""}>{a}</strong>
@@ -251,7 +262,22 @@ function Score({ data: d }) {
           </div>
         </div>
       )}
-      {(!r.wording || r.flag) && (
+      {r.amountAlias && (
+        <div className="ok">
+          <ShieldCheck />
+          <div>
+            <b>
+              Same written value · ₹
+              {Number(r.amountAlias).toLocaleString("en-IN")}
+            </b>
+            <p>
+              Digits and words differ. The original word error rate is
+              unchanged. Listen to confirm the audio.
+            </p>
+          </div>
+        </div>
+      )}
+      {!r.amountAlias && (!r.wording || r.flag) && (
         <div className={r.flag || r.edits ? "warn" : "ok"}>
           {r.flag || r.edits ? <TriangleAlert /> : <ShieldCheck />}
           <div>
@@ -556,6 +582,22 @@ function App() {
               }
             </p>
           </div>
+          {page === 0 ? (
+            <a
+              href="#demos"
+              onClick={(e) => {
+                e.preventDefault();
+                if (!busy) {
+                  go(3);
+                  history.replaceState(null, "", "#demos");
+                  msg("");
+                }
+              }}
+            >
+              <AudioLines />
+              Try a blind test · no key
+            </a>
+          ) : null}
           <button className="flat" onClick={() => open("Testing guide")}>
             <BookOpen />
             Testing guide
@@ -803,6 +845,23 @@ function App() {
                       />
                     </details>
                   )}
+                  {d.audio && (
+                    <Noise
+                      key={JSON.stringify([
+                        d.script,
+                        d.audio.length,
+                        d.audio.slice(-140),
+                        d.generation?.id,
+                        d.i,
+                      ])}
+                      item={d}
+                      request={request}
+                      work={work}
+                      api={api}
+                      lang={lang}
+                      download={download}
+                    />
+                  )}
                   {d.generation && (
                     <p className="helper">
                       {d.generation.speaker} · {d.generation.tone} ·{" "}
@@ -897,6 +956,13 @@ function App() {
                   )}
                 </section>
               </div>
+              <Retest
+                key={JSON.stringify([d.i, d.script, d.tone, d.speaker])}
+                item={d}
+                api={api}
+                request={request}
+                download={download}
+              />
               <section className="review">
                 <div className="line">
                   <h2>
@@ -999,6 +1065,7 @@ function App() {
                 <FlaskConical />
                 Set up a test
               </h2>
+              <Batch download={download} />
               <p>
                 Sample mode uses seeded transcripts and costs no credits. Live
                 mode generates and transcribes each clip in sequence. Inspect

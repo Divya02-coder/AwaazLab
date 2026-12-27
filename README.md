@@ -22,6 +22,21 @@ Built for the Sarvam AI Hackathon | Beta Testers Track
 
 ---
 
+## What we found in six real recordings
+
+[Read the experiment and results](web/FINDINGS.md) · [Listen without a key](https://awaazlab.netlify.app/#demos)
+
+Four of six saved transcripts triggered our original digit check because the amount was written in words. The English transcripts had **83.3% word error** and still represented the right amount. We now show the original word error rate alongside a separate check for equivalent rupee phrases. Listen before deciding whether the voice made a mistake.
+
+| Try it | How | Sarvam requests |
+|---|---|---|
+| Inspect all six results | Demo library → Skip to evidence → Export all findings | 0 |
+| Compare scripts and transcripts | Benchmarks → Check your own CSV. Use up to 100 rows with script and transcript columns | 0 |
+| Compare digits against words | Voice lab → Retest this amount. Use ₹1,500, ₹15,000 or ₹1,50,000 in English, Hindi or Marathi | 4 |
+| Test ASR in white noise | Inspect a published take → Test background noise → Preview noise → Compare transcripts | 0 for preview, 2 for transcription |
+
+The noise test uses deterministic synthetic white noise at a target signal-to-noise ratio of 5, 10 or 20 dB. It measures recognition sensitivity on the same clip. It does not simulate a specific real-world environment.
+
 ## A listening experiment for beta testers
 
 **Can a comma change the amount a listener hears?** [Open the demo library](https://awaazlab.netlify.app/#demos) to check which English, Hindi and Marathi pairs are available. Each language has two fixed scripts. Only digit grouping changes within each pair, such as ₹1,500 versus ₹1500.

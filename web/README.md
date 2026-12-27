@@ -1,6 +1,6 @@
 # AwaazLab on Netlify
 
-Import Divya02-coder/AwaazLab from GitHub on Netlify, choose main and keep the base directory at the repository root. The root netlify.toml builds and tests this React edition and publishes web/dist alongside a Node function for five /api routes. No Python server or site-wide API key is needed. Changes to frontend/ and backend/ apply to the desktop edition only.
+Import Divya02-coder/AwaazLab from GitHub on Netlify, choose main and keep the base directory at the repository root. The root netlify.toml builds and tests this React edition and publishes web/dist alongside Node functions for Sarvam requests and demo storage. No Python server or site-wide API key is needed. Changes to frontend/ and backend/ apply to the desktop edition only.
 
 Run npm ci --prefix web, npm run build --prefix web and npm test --prefix web from the repository root with Node 22. For local API routing use Netlify Dev at the repository root after building.
 

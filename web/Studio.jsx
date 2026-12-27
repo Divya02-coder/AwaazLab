@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { demos } from "./cases.js";
-import { languages, strip } from "./data.js";
+import { Findings } from "./Retest.jsx";
+import { languages, strip, compare } from "./data.js";
 export function Tools({ d, lang, request, api }) {
   const [out, set] = useState(null);
   useEffect(() => set(null), [d.script, d.audio, lang]);
@@ -111,11 +112,17 @@ export function Studio({ secret, request, download, inspect, work }) {
             ids.includes(item.lang + "-0"),
         );
         choose(first?.i ?? 0);
-        for (const code of ids) {
-          const o = await get(code);
-          if (active) keep(o);
+        const results = await Promise.allSettled(
+          ids.map(async (code) => {
+            const o = await get(code);
+            if (active) keep(o);
+          }),
+        );
+        if (active) {
+          ready(ids);
+          if (results.some((r) => r.status === "rejected"))
+            error("Some recordings could not load. Refresh to retry.");
         }
-        if (active) ready(ids);
       })
       .catch((e) => {
         if (active) error(e.message);
@@ -149,6 +156,7 @@ export function Studio({ secret, request, download, inspect, work }) {
         const { audio, ...meta } = clips[code];
         return {
           ...meta,
+          currentCheck: compare(meta.script, meta.transcript),
           label: j ? "B" : "A",
           heard: votes[code] || "Skipped",
         };
@@ -183,7 +191,7 @@ export function Studio({ secret, request, download, inspect, work }) {
               <div className="cols">
                 {pair.map(({ code }, j) => {
                   const o = clips[code],
-                    r = o.result;
+                    r = compare(o.script, o.transcript);
                   return (
                     <article key={code}>
                       <h2>Take {j ? "B" : "A"}</h2>
@@ -236,9 +244,12 @@ export function Studio({ secret, request, download, inspect, work }) {
                               ? "Check transcript digits by ear"
                               : votes[code] !== "₹1,500"
                                 ? "Replay to verify the amount"
-                                : "Your answer and transcript digits agree with the script"}
+                                : "Your answer and the transcript agree on the amount"}
                           </div>
                           <p>
+                            {r.amountAlias
+                              ? "Equivalent amount in words · "
+                              : ""}
                             {r.wer}% word error rate · {o.ttsMs} ms synthesis
                           </p>
                           <button
@@ -270,8 +281,14 @@ export function Studio({ secret, request, download, inspect, work }) {
                   <p>
                     {pair.map((x) => clips[x.code].speaker)[0]} · Plain · 16 kHz
                     · Saaras v4. One pair is a listening test, not proof of
-                    model accuracy. Number words may trigger a digit warning.
+                    model accuracy. Raw word error counts changes in formatting
+                    too.
                   </p>
+                  <Findings
+                    clips={clips}
+                    download={download}
+                    request={request}
+                  />
                   <label>
                     Feedback for the model team
                     <textarea

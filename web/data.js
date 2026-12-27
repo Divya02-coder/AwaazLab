@@ -1,3 +1,4 @@
+import { equivalent } from "./amounts.js";
 export const languages = [
   [
     "English",
@@ -190,13 +191,17 @@ export function compare(a, b) {
     after = y.filter((w) => statusWords.has(w));
   const wording =
     JSON.stringify(before) !== JSON.stringify(after) ? { before, after } : null;
+  const digitFlag = JSON.stringify(expected) !== JSON.stringify(heard);
+  const amountAlias = digitFlag ? equivalent(a, b) : null;
   return {
+    digitFlag,
+    amountAlias,
     wording,
     wer: x.length ? +((100 * p.at(-1)) / x.length).toFixed(1) : null,
     edits: p.at(-1),
     expected,
     heard,
-    flag: JSON.stringify(expected) !== JSON.stringify(heard),
+    flag: digitFlag && !amountAlias,
   };
 }
 export async function measure(encoded) {

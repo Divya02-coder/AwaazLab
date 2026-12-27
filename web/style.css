@@ -650,3 +650,52 @@ footer {
     padding: 7px 2px;
   }
 }
+.findings {
+  background: #f4f9f8;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 16px;
+}
+.scrollTable {
+  overflow-x: auto;
+}
+.findings table {
+  text-align: left;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.findings th,
+.findings td {
+  border-bottom: 1px solid #d5e3e1;
+  padding: 10px;
+}
+.retest article {
+  padding: 16px;
+  border: 1px solid #dce6e6;
+  border-radius: 12px;
+  margin: 14px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.retest audio,
+.tools audio {
+  width: 100%;
+  display: block;
+  margin: 14px 0;
+}
+.retest select,
+.retest textarea,
+.tools select {
+  margin: 8px 0 16px;
+}
+.retest label {
+  display: block;
+  margin: 10px 0;
+}
+fieldset,
+section,
+.findings {
+  min-width: 0;
+}
