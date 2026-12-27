@@ -37,6 +37,7 @@ import {
   languages as langs,
   tones,
   categories,
+  statusSample,
   strip,
   compare,
   measure,
@@ -44,10 +45,12 @@ import {
 import { wav } from "./audio.js";
 const device = "Device preview";
 const fixture = (i, c) =>
-  langs[i][3 + c].replace(
-    /1,500|१,५००|১,৫০০|004821|8|८|৮/,
-    ["15,000", "4821", "9"][c],
-  );
+  c === 3
+    ? statusSample(i)
+    : langs[i][3 + c].replace(
+        /1,500|१,५००|১,৫০০|004821|8|८|৮/,
+        ["15,000", "4821", "9"][c],
+      );
 const initial = (i = 0, c = 0) => ({
   i,
   c,
@@ -209,6 +212,12 @@ function Player({ encoded, metrics, script, lang, label }) {
     </div>
   );
 }
+function verdict(r) {
+  if (r.flag && r.wording) return "Numbers + wording";
+  if (r.wording) return "Check wording";
+  if (r.flag) return "Check numbers";
+  return r.edits ? "Review edits" : "Text match";
+}
 function Score({ data: d }) {
   const r = compare(d.script, d.transcript);
   return (
@@ -225,27 +234,45 @@ function Score({ data: d }) {
           </div>
         ))}
       </div>
-      <div className={r.flag ? "warn" : "ok"}>
-        {r.flag ? <TriangleAlert /> : <ShieldCheck />}
-        <div>
-          <b>
-            {r.flag
-              ? "Check the numbers by ear"
-              : r.edits
-                ? "Review wording differences"
-                : "Normalized words match"}
-          </b>
-          <p>
-            {r.flag
-              ? "Expected " +
-                (r.expected.join(" / ") || "no digits") +
-                " · Transcript " +
-                (r.heard.join(" / ") || "no digits") +
-                ". Verify the spoken value."
-              : "Confirm pronunciation and delivery by listening."}
-          </p>
+      {r.wording && (
+        <div className="warn">
+          <TriangleAlert />
+          <div>
+            <b>Check status or negation by ear</b>
+            <p>
+              Script: {r.wording.before.join(" · ") || "no tracked term"} →
+              Transcript: {r.wording.after.join(" · ") || "no tracked term"}
+            </p>
+            <p>
+              Listen for a change in meaning. A paraphrase or transcription
+              error can also trigger this check.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
+      {(!r.wording || r.flag) && (
+        <div className={r.flag || r.edits ? "warn" : "ok"}>
+          {r.flag || r.edits ? <TriangleAlert /> : <ShieldCheck />}
+          <div>
+            <b>
+              {r.flag
+                ? "Check the numbers by ear"
+                : r.edits
+                  ? "Review wording differences"
+                  : "Normalized words match"}
+            </b>
+            <p>
+              {r.flag
+                ? "Expected " +
+                  (r.expected.join(" / ") || "no digits") +
+                  " · Transcript " +
+                  (r.heard.join(" / ") || "no digits") +
+                  ". Verify the spoken value."
+                : "Confirm pronunciation and delivery by listening."}
+            </p>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -811,8 +838,8 @@ function App() {
                   )}
                   {d.origin === "Example" && (
                     <p className="helper">
-                      This is a seeded discrepancy. Edit the transcript to see
-                      how the checks respond.
+                      Sample transcript. Edit the text to see how the checks
+                      respond.
                     </p>
                   )}
                 </section>
@@ -980,7 +1007,14 @@ function App() {
                         (x) => !x.error && compare(x.script, x.transcript).flag,
                       ).length
                     }{" "}
-                    number flags
+                    number flags ·{" "}
+                    {
+                      list.filter(
+                        (x) =>
+                          !x.error && compare(x.script, x.transcript).wording,
+                      ).length
+                    }{" "}
+                    wording flags
                   </h3>
                   {list.map((a, i) => (
                     <button
@@ -1004,9 +1038,7 @@ function App() {
                       <span>
                         {a.error
                           ? "Incomplete"
-                          : compare(a.script, a.transcript).flag
-                            ? "Check numbers"
-                            : "Digits match"}
+                          : verdict(compare(a.script, a.transcript))}
                       </span>
                       <ChevronRight />
                     </button>

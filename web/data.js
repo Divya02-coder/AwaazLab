@@ -88,7 +88,55 @@ export const languages = [
     "ଆପଣଙ୍କ ଟ୍ରେନ୍ ସକାଳ 8ଟାରେ ଛାଡ଼ିବ।",
   ],
 ];
-export const categories = ["Payment", "Test code", "Travel"];
+// Pairs use the same amount so reviewers can isolate status changes.
+const statusPairs = [
+  ["Your ₹1,500 payment was successful.", "successful", "failed"],
+  ["आपका ₹1,500 का भुगतान सफल हुआ।", "सफल", "असफल"],
+  ["तुमचे ₹१,५०० चे पेमेंट यशस्वी झाले.", "यशस्वी", "अयशस्वी"],
+  ["₹1,500 பரிவர்த்தனை வெற்றி பெற்றது.", "வெற்றி", "தோல்வி"],
+  ["₹1,500 చెల్లింపు విజయవంతమైంది.", "విజయవంతమైంది", "విఫలమైంది"],
+  ["₹1,500 ಪಾವತಿ ಯಶಸ್ವಿಯಾಗಿದೆ.", "ಯಶಸ್ವಿಯಾಗಿದೆ", "ವಿಫಲವಾಗಿದೆ"],
+  ["તમારી ₹1,500 ની ચુકવણી સફળ થઈ.", "સફળ", "નિષ્ફળ"],
+  ["আপনার ₹১,৫০০ পেমেন্ট সফল হয়েছে।", "সফল", "ব্যর্থ"],
+  ["ਤੁਹਾਡਾ ₹1,500 ਦਾ ਭੁਗਤਾਨ ਸਫਲ ਹੋਇਆ।", "ਸਫਲ", "ਅਸਫਲ"],
+  ["₹1,500 പേയ്‌മെന്റ് വിജയിച്ചു.", "വിജയിച്ചു", "പരാജയപ്പെട്ടു"],
+  ["ଆପଣଙ୍କ ₹1,500 ଦେୟ ସଫଳ ହେଲା।", "ସଫଳ", "ବିଫଳ"],
+];
+languages.forEach((row, i) => row.push(statusPairs[i][0]));
+export function statusSample(i) {
+  const [script, yes, no] = statusPairs[i];
+  return script.replace(yes, no);
+}
+const statusWords = new Set(
+  [
+    ...statusPairs.flatMap((row) => row.slice(1)),
+    "succeeded",
+    "unsuccessful",
+    "pending",
+    "declined",
+    "approved",
+    "rejected",
+    "not",
+    "never",
+    "no",
+    "नहीं",
+    "नही",
+    "नाही",
+    "नाहीत",
+    "विफल",
+    "नाकारले",
+    "असफल",
+    "இல்லை",
+    "లేదు",
+    "ಇಲ್ಲ",
+    "નથી",
+    "না",
+    "ਨਹੀਂ",
+    "ഇല്ല",
+    "ନାହିଁ",
+  ].map((w) => w.normalize("NFC")),
+);
+export const categories = ["Payment", "Test code", "Travel", "Payment status"];
 export const tones = [
   "Plain",
   "happy",
@@ -138,7 +186,12 @@ export function compare(a, b) {
   }
   let expected = nums(a),
     heard = nums(b);
+  const before = x.filter((w) => statusWords.has(w)),
+    after = y.filter((w) => statusWords.has(w));
+  const wording =
+    JSON.stringify(before) !== JSON.stringify(after) ? { before, after } : null;
   return {
+    wording,
     wer: x.length ? +((100 * p.at(-1)) / x.length).toFixed(1) : null,
     edits: p.at(-1),
     expected,

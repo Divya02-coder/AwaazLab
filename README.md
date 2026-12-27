@@ -4,14 +4,15 @@
 
 ### Who tests the voice behind the AI?
 
-An AI-powered evaluation and reliability platform for multilingual voice systems in India.
+[**Open AwaazLab →**](https://awaazlab.netlify.app/) · [Try a 30-second test](#try-it-in-30-seconds) · [Run locally](#getting-started)
+
+Test whether a multilingual voice assistant preserves the amount, code and payment outcome a customer needs to hear.
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Sarvam AI](https://img.shields.io/badge/Sarvam_AI-Sarvam's_latest_TTS_model-FF6B35?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-Under_Development-success?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Live-success?style=for-the-badge)
 
 **Detect discrepancies • Investigate failures • Evaluate improvements**
 
@@ -20,6 +21,48 @@ Built for the Sarvam AI Hackathon | Beta Testers Track
 </div>
 
 ---
+
+## Try it in 30 seconds
+
+Open **[awaazlab.netlify.app](https://awaazlab.netlify.app/)**. No sign-in or API key is needed for these sample checks.
+
+1. In **Voice lab**, compare ₹1,500 in the script with ₹15,000 in the sample transcript. Correct the transcript to ₹1,500 and watch the word error rate drop to zero.
+2. Select **Hindi** and **Payment status**. Both amounts match, but **सफल** (successful) became **असफल** (unsuccessful). The wording alert shows exactly what to check by ear.
+3. In **Benchmarks**, choose **Payment status**, select languages and click **Run sample suite**. Open a flagged row to review it or export the suite as JSON.
+
+### What the public demo tests
+
+The web edition has four scenarios across English, Hindi, Marathi, Tamil, Telugu, Kannada, Gujarati, Bengali, Punjabi, Malayalam and Odia. These are **44 scripted cases**. The language list describes test inputs, not verified live model coverage.
+
+| Scenario | Change to investigate |
+|---|---|
+| Payment | ₹1,500 becomes ₹15,000 |
+| Test code | 004821 loses its leading zeros |
+| Travel | 8 becomes 9 |
+| Payment status | The amount stays the same but the outcome changes |
+
+**Reproducible sample result.** Selecting all 11 languages for Payment status gives five planted changes and six unchanged controls. The wording check flagged all five changes and none of those controls. No number flags were expected or observed. This checks the comparison code only. It does not measure Sarvam model accuracy.
+
+The wording check compares selected status and negation terms in order. It can flag paraphrases and miss unfamiliar wording. A mismatch is a prompt to listen, not a diagnosis of which model made a mistake.
+
+### Testing real speech
+
+Choose **Connect Sarvam** with your own limited API key. The web app keeps it in tab memory and forwards it through a Netlify function for live requests. Use synthetic data or recordings you have permission to process. Export reviews before refreshing.
+
+- **Sarvam’s latest TTS model** generates speech. **Saaras** transcribes clips. A live benchmark requests both per selected language and consumes your credits.
+- **Sarvam 105B** suggests delivery and proposes follow-up checks from text. It does not listen to the recording.
+- **Translate** prepares a target-language script. Check the meaning and numbers with a fluent reviewer before using it as a reference.
+- **Device preview** uses the browser voice. Sample transcripts are deliberately constructed examples.
+
+The deployed React app and Netlify functions live in [web/](web/README.md). To test the web edition from the repository root with Node 22, run
+
+```bash
+npm ci --prefix web
+npm run build --prefix web
+npm test --prefix web
+```
+
+The local React and FastAPI edition uses `frontend/` and `backend/`. Its presets and API routes differ from the hosted edition.
 
 ## The Problem
 
@@ -64,7 +107,7 @@ The platform is built around three fundamental questions.
 
 ---
 
-##  Core Features
+## Core features of the local edition
 
 ### 01. Multilingual Voice Playground
 
@@ -232,7 +275,7 @@ Similarly, acoustic characteristics alone cannot reliably establish a speaker's 
 
 | Layer | Technology |
 |---|---|
-| Frontend | React, Tailwind CSS, Vite |
+| Frontend | React, CSS, Vite |
 | Backend | Python, FastAPI |
 | Text-to-Speech | Sarvam Bulbul v4 Pro |
 | Speech-to-Text | Sarvam Saaras v4 |
@@ -250,6 +293,8 @@ Similarly, acoustic characteristics alone cannot reliably establish a speaker's 
 ```text
 AwaazLab/
 │
+├── netlify.toml
+├── web/                  # Hosted React app and Netlify functions
 ├── backend/
 │   ├── main.py
 │   ├── services/
@@ -287,7 +332,9 @@ AwaazLab/
 
 ---
 
-##  Getting Started
+## Getting Started
+
+These instructions run the local FastAPI edition.
 
 ### Prerequisites
 
@@ -380,7 +427,7 @@ The test suite covers:
 - Controlled text rewriting
 - API retry behaviour
 
-**Current development checkpoint:** Eight offline tests passed.
+See [web/test.mjs](web/test.mjs) for the separate web checks, including mocked API calls.
 
 Live model performance benchmarks will be documented separately after controlled evaluation.
 
@@ -396,7 +443,7 @@ Live model performance benchmarks will be documented separately after controlled
 - Model requests are explicitly triggered by the user.
 - Only synthetic or consented recordings should be used.
 
-The current prototype is designed for local, single-user operation.
+The FastAPI edition is intended for local, single-user operation.
 
 ---
 
@@ -425,14 +472,14 @@ The current prototype is designed for local, single-user operation.
 
 ### Phase 3 — Automated Voice Reliability
 
-- [ ] Automated multilingual batch benchmarking
+- [x] Multilingual batch benchmarking in the web edition
 - [ ] Background noise simulation
 - [ ] Emotion consistency evaluation
 - [ ] Intelligent failure investigation
 - [ ] Automated optimization recommendations
 - [ ] Model regression testing
 - [ ] Interactive analytics dashboard
-- [ ] Public deployment with usage controls
+- [x] Public web deployment with visitor-provided keys
 
 ---
 

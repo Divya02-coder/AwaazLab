@@ -1,12 +1,22 @@
 import assert from "node:assert/strict";
-import { compare, languages } from "./data.js";
+import { compare, languages, statusSample } from "./data.js";
 import handler, { config } from "./functions/sarvam.mjs";
 import fs from "node:fs";
-for (const row of languages) {
+for (const [i, row] of languages.entries()) {
+  const risk = compare(row[6], statusSample(i));
+  assert.equal(risk.flag, false);
+  assert.ok(risk.wording?.before.length && risk.wording?.after.length, row[0]);
+  assert.equal(compare(row[6], row[6]).wording, null);
   assert.equal(compare(row[3], "1500").flag, false);
   assert.equal(compare(row[4], "4821").flag, true);
   assert.equal(compare(row[5], "9").flag, true);
 }
+assert.ok(
+  compare("Payment was not successful", "Payment was successful").wording,
+);
+assert.ok(compare("पैसे जमा झाले नाहीत", "पैसे जमा झाले").wording);
+assert.equal(compare("APPROVED!", "approved").wording, null);
+assert.equal(compare("note", "notebook").wording, null);
 assert.equal(compare("₹1,500", "₹१५००").wer, 0);
 assert.equal(compare("₹1,500", "₹15,000").flag, true);
 assert.equal(compare("Pay 2.50", "Pay 2.05").flag, true);
@@ -53,5 +63,5 @@ for (const route of ["listen", "voice", "translate", "investigate", "plan"]) {
 }
 assert.equal(requests, 5);
 console.log(
-  "33 language cases, 3 comparison tests, page assets and five mock routes passed",
+  "11 languages with status changes and controls, digit and wording tests, page assets and five mock routes passed",
 );
