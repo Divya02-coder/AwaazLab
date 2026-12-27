@@ -22,6 +22,40 @@ Built for the Sarvam AI Hackathon | Beta Testers Track
 
 ---
 
+## Would you ship this voice update?
+
+[**Open Release checks**](https://awaazlab.netlify.app/#releases) · [Hear the real recordings](https://awaazlab.netlify.app/#demos/en-IN) · [Review the implementation](web/release.js)
+
+A payment team changes a voice or prompt. In the new build a test code keeps its leading zeros again, but ₹1,500 becomes ₹15,000. Averages hide which customers could hear the wrong amount. AwaazLab compares each version with the approved wording and keeps the remaining risks visible.
+
+**Try the six synthetic cases without a key.** Select **Inspect case 1**. Change the candidate amount back to ₹1,500 in the simulation and recheck. High priority drops from three to two. The decision stays on hold because the Hindi outcome and Marathi amount are still wrong. The simulation edits text only. Always replay the corresponding audio before closing an issue.
+
+### Use your own QA data
+
+1. Open **Compare two CSV files locally** and download the sample baseline and candidate. Use UTF-8 with headers `script,transcript`, 1–100 rows per file, up to 250 KB each. Quote fields containing commas and preserve leading zeros. Both files must use the same unique scripts. Row order can change.
+2. **Hold** means at least one digit or tracked status term changed. **Review** means another wording or formatting difference remains. **No text alerts** still requires listening. Equivalent rupee phrases are limited to known forms and matching surrounding text. This rule set can miss meaning changes and flag benign edits.
+3. The queue separates new, worsening, persistent, changed, improved and resolved alerts. New or worse counts overlap current severity totals. Select a row to inspect both versions. Download JSON for a build artifact or attach the Markdown brief manually in **Sarvam Cowork** to draft review tasks. Cowork is a manual handoff. These two release exports omit raw text, keys, IDs and audio. Other app exports can include text.
+4. A CSV or local SRT stays in the browser. For live imports, use only synthetic or explicitly authorized material. The Netlify function forwards credentials to the relevant Sarvam service. Use scoped keys and avoid real customer calls.
+
+| Optional source | What the app reads | Verification |
+|---|---|---|
+| [Voice Agents analytics](https://docs.sarvam.ai/api-reference/analytics/transcripts) | One interaction using a separate analytics key. The server receives the transcript and returns assistant turns only. Pick a reply and enter the approved script. | Mocked API tests |
+| [Content Studio dubbing](https://docs.sarvam.ai/api-reference/creative-agents-dubbing/export-status) | Looks up a completed, current SRT export by job and language. Uses the signed Sarvam download without forwarding the key. Upload a local SRT if hosted elsewhere. | Mocked API tests and local SRT browser test |
+
+No outbound calls, dubbing jobs or customer messages are initiated. A subtitle check tests written content only. The live connectors require compatible account access.
+
+### Automate a release check
+
+From the repository root with Node 22, run the same comparison used by the hosted app. The command runs offline with no package installation.
+
+```sh
+node web/gate.mjs baseline.csv candidate.csv > report.json
+```
+
+Exit codes are 0 for no text alerts, 1 for human review, 2 for hold and 3 for input errors. Archive the report alongside the build. This conservative default blocks unresolved issues even if a previous build already had them.
+
+Run `npm ci --prefix web`, `npm run build --prefix web` and `npm test --prefix web` for regression tests. The release suite includes 55 synthetic checks across 11 language presets, CSV alignment, CLI exits, transcript filtering and subtitle imports. These checks measure software behavior. For recorded speech evidence, see [the six published takes](web/FINDINGS.md).
+
 ## What a voice QA team can learn in a minute
 
 A bank needs to know whether a listener heard the right amount. A transcript can have high word error even when the value survives. **Four of our six saved transcripts triggered a digit alert because the amount was written in words.** The recordings let anyone check that interpretation. [Read the six observations](web/FINDINGS.md).

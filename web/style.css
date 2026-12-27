@@ -921,3 +921,128 @@ section,
   overflow-wrap: anywhere;
   white-space: normal;
 }
+.releaseTop {
+  padding: 26px;
+  background: #083f40;
+  color: white;
+  border-radius: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: center;
+}
+.releaseTop small {
+  color: #9ef2d4;
+  font-weight: 650;
+}
+.releaseTop h2 {
+  font-size: 26px;
+  margin: 10px 0;
+  color: white;
+}
+.releaseTop p {
+  margin: 0;
+  color: #daeeeb;
+}
+.scoreline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.scoreline div {
+  padding: 10px 14px;
+  background: #ffffff12;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.scoreline strong {
+  display: block;
+  font-size: 25px;
+  color: #9ef2d4;
+}
+.triage {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+}
+.release section {
+  margin-top: 15px;
+  min-width: 0;
+}
+.release blockquote {
+  margin: 4px 0 14px;
+  background: #eff6f5;
+  padding: 12px;
+  border-left: 3px solid #098274;
+  overflow-wrap: anywhere;
+}
+.release label {
+  display: block;
+  margin: 12px 0;
+}
+.release input,
+.release textarea,
+.release select {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  margin-top: 6px;
+}
+.release .duo > * {
+  min-width: 0;
+}
+.queue {
+  max-height: 455px;
+  overflow: auto;
+}
+.queue button {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  justify-content: start;
+  width: 100%;
+  margin: 7px 0;
+  padding: 12px;
+  white-space: normal;
+}
+.queue button[aria-pressed="true"] {
+  border-color: #047668;
+  background: #e4f6f0;
+}
+.queue span {
+  color: #52656c;
+  font-size: 14px;
+}
+@media (max-width: 780px) {
+  .releaseTop,
+  .triage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .releaseTop {
+    padding: 18px;
+  }
+  .queue {
+    max-height: 230px;
+  }
+  .triage {
+    gap: 0;
+  }
+  .release .duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  nav button {
+    font-size: clamp(10px, 2.95vw, 13px);
+  }
+}
+.releaseTop .jump {
+  margin-top: 12px;
+  background: #b4f6e2;
+  color: #073934;
+  border: 0;
+}
+.digitDiff {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

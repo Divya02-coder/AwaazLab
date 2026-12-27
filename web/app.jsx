@@ -1,3 +1,4 @@
+import { Release } from "./Release.jsx";
 import { Notice } from "./Notice.jsx";
 import { Audit } from "./Audit.jsx";
 import {
@@ -333,16 +334,18 @@ function download(data) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-const nav = ["Voice lab", "Benchmarks", "History", "Demo library"];
+const nav = ["Voice lab", "Benchmarks", "History", "Demo library", "Releases"];
 function App() {
   const [page, setPage] = state(
-      location.hash === "#lab"
-        ? 0
-        : location.hash === "#benchmarks"
-          ? 1
-          : location.hash === "#history"
-            ? 2
-            : 3,
+      location.hash === "#releases"
+        ? 4
+        : location.hash === "#lab"
+          ? 0
+          : location.hash === "#benchmarks"
+            ? 1
+            : location.hash === "#history"
+              ? 2
+              : 3,
     ),
     [draft, put] = state(initial),
     [locked, lock] = state(readVoice),
@@ -372,7 +375,7 @@ function App() {
     history.replaceState(
       null,
       "",
-      ["#lab", "#benchmarks", "#history", "#demos"][n],
+      ["#lab", "#benchmarks", "#history", "#demos", "#releases"][n],
     );
     window.scrollTo(0, 0);
   }
@@ -557,13 +560,14 @@ function App() {
             AwaazLab
           </div>
           <nav>
-            {[3, 0, 1, 2].map((i) => {
+            {[3, 4, 0, 1, 2].map((i) => {
               const name = nav[i];
               const Icon = [
                 SlidersHorizontal,
                 FlaskConical,
                 History,
                 AudioLines,
+                Check,
               ][i];
               return (
                 <button
@@ -603,6 +607,7 @@ function App() {
                     "Bharat benchmarks",
                     "Session history",
                     "Demo library",
+                    "Release checks",
                   ][page]
                 }
               </h1>
@@ -613,6 +618,7 @@ function App() {
                     "Run one scenario across languages and inspect individual discrepancies.",
                     "Saved reviews stay in this tab until you refresh. Export them to keep a copy.",
                     "Blind listening tests with saved Sarvam audio. No key needed to replay published pairs.",
+                    "Catch changes in payments and codes before customers hear them.",
                   ][page]
                 }
               </p>
@@ -661,7 +667,9 @@ function App() {
           </div>
         )}
         <fieldset disabled={!!busy}>
-          {page === 3 ? (
+          {page === 4 ? (
+            <Release api={api} request={request} work={work} />
+          ) : page === 3 ? (
             <Studio
               enterLab={() => go(0)}
               secret={key}

@@ -336,3 +336,4 @@ assert.equal((await modelJSON("notice", parsed)).failed, true);
 console.log(
   "Prism, Dictate, Token Factory and Document AI mocked contract checks passed",
 );
+await import("./release.test.mjs");
