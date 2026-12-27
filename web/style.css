@@ -699,3 +699,187 @@ section,
 .findings {
   min-width: 0;
 }
+.voiceChoice {
+  padding: 12px 15px;
+  border: 1px solid #c9e1da;
+  background: #f0f9f6;
+  border-radius: 12px;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.voiceChoice .line,
+.demoBar,
+.labLinks,
+.flow {
+  flex-wrap: wrap;
+}
+.voiceChoice select,
+.studio select {
+  appearance: auto;
+  padding-right: 8px !important;
+}
+.intro {
+  margin: 26px 0 20px;
+  padding: 29px 34px;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 100% 0%, #187b74, transparent 69%), #082e35;
+  color: #fff;
+}
+.eyebrow,
+.flow {
+  font-size: 12px;
+  letter-spacing: 1.35px;
+  font-weight: 700;
+  color: #7ae5c4;
+}
+.intro h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.15;
+  margin: 12px 0;
+}
+.intro p {
+  color: #d2eae6;
+  margin: 6px 0 19px;
+  font-size: 16px;
+}
+.flow {
+  display: flex;
+  gap: 10px 24px;
+  letter-spacing: 0;
+  font-weight: 540;
+  color: #99ecd6;
+  font-size: 14px;
+}
+.demoBar .chips {
+  margin: 0;
+}
+.studio article {
+  margin: 18px 0 6px;
+  background: #f7fbfa;
+  padding: 18px;
+}
+.listenWave {
+  background: #0c3b42;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  color: #cce9e6;
+  border-radius: 12px;
+  margin: 14px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.listenWave audio:not([controls]) {
+  display: none;
+}
+.listenWave button {
+  background: #85eed1;
+  color: #0c3b42;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 100%;
+  padding: 0;
+  flex: none;
+}
+.trace {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+.trace i {
+  border-radius: 2px;
+  background: #95f2de;
+  flex: 1;
+}
+.insight {
+  border-left: 3px solid #078572;
+  padding: 12px 16px;
+  background: #ecfaf6;
+  margin-top: 16px;
+}
+.insight p {
+  margin-bottom: 0;
+}
+.labLinks {
+  margin: 14px 0;
+}
+.labLinks p {
+  margin: 0;
+}
+.studio .helper {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .intro {
+    padding: 20px;
+    margin: 16px 0;
+  }
+  .intro p {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .flow {
+    display: none;
+  }
+  .studio article {
+    padding: 12px;
+    margin: 12px 0 0;
+  }
+  .studio .cols {
+    gap: 0;
+  }
+  .demoBar .chips button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .trace i:nth-child(even) {
+    display: none;
+  }
+  .listenWave {
+    margin: 10px 0;
+    padding: 10px;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  .labLinks {
+    gap: 12px;
+  }
+  .studio .actions {
+    flex-wrap: wrap;
+  }
+}
+@media (min-width: 761px) and (max-height: 800px) {
+  .intro {
+    margin: 15px 0;
+    padding: 18px 28px;
+  }
+  .intro h1 {
+    font-size: 34px;
+    margin: 6px 0;
+  }
+  .intro p {
+    margin-bottom: 10px;
+  }
+  .studio section {
+    padding: 18px 22px;
+  }
+  .studio article {
+    margin-top: 12px;
+  }
+  .studio .actions {
+    margin: 14px 0 0;
+  }
+}
+@media(max-width:480px){
+ nav button svg{display:none}
+ nav{justify-content:space-between;gap:0}
+ nav button{font-size:clamp(11px,3.15vw,13px);padding:12px 1px}
+ .voiceChoice select{font-size:14px}
+}

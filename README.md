@@ -4,7 +4,7 @@
 
 ### Who tests the voice behind the AI?
 
-[**Open AwaazLab →**](https://awaazlab.netlify.app/) · [Demo library](https://awaazlab.netlify.app/#demos) · [Try a 30-second test](#try-it-in-30-seconds) · [Run locally](#getting-started)
+[**Open AwaazLab →**](https://awaazlab.netlify.app/) · [Voice lab](https://awaazlab.netlify.app/#lab) · [Try a 30-second test](#try-it-in-30-seconds) · [Run locally](#getting-started)
 
 Test whether a multilingual voice assistant preserves the amount, code and payment outcome a customer needs to hear.
 
@@ -21,6 +21,20 @@ Built for the Sarvam AI Hackathon | Beta Testers Track
 </div>
 
 ---
+
+## Start with a blind listening test
+
+**[English](https://awaazlab.netlify.app/#demos/en-IN) · [हिन्दी](https://awaazlab.netlify.app/#demos/hi-IN) · [मराठी](https://awaazlab.netlify.app/#demos/mr-IN)**
+
+Listen to both recordings to the end, choose the amounts you heard, then reveal the scripts. **Skip to evidence** bypasses the listening vote. The order of A and B is randomized. Replay and exports require no API key.
+
+Use **Copy blind test link** to invite a fluent listener. Have them return their feedback JSON privately. **Combine listener reviews** processes up to 50 files locally, rejects skipped and incomplete responses, and counts each response ID once. This checks for duplicate exports, not unique people. Only share notes you are comfortable disclosing.
+
+## Control the speaker
+
+In [Voice lab](https://awaazlab.netlify.app/#lab), the preset follows the selected language. **Pin speaker**, choose a voice or type an ID to keep it across scenarios, languages, translations, uploads and page refreshes. **Use language preset** restores automatic defaults. Only the chosen ID is remembered in browser storage. Device preview uses the browser's voice. Published audio keeps its original speaker.
+
+For a controlled test, choose English, Hindi or Marathi → **Try a stress case** → **Large payment**, **Mixed-language refund** or **Negation**. Under **Retest this amount**, compare digits with words or choose **Compare speakers** and enter a different compatible ID. The second mode keeps the script and delivery identical. Each paired run uses up to four live requests. Confirm voice support and listen before interpreting transcript differences.
 
 ## What we found in six real recordings
 

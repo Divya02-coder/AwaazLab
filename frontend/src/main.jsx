@@ -55,7 +55,24 @@ function App() {
     [takes, save] = useState([]);
   const [advice, setAdvice] = useState(null);
   const recorder = useRef(null);
-  const [name, language_code, speaker] = cases[index];
+  const [name, language_code, preset] = cases[index];
+  const [chosen, pinVoice] = useState(() => {
+    try {
+      return localStorage.getItem("awaaz.speaker");
+    } catch {
+      return null;
+    }
+  });
+  const speaker = chosen ?? preset;
+  const valid = /^[a-z0-9_]{1,80}$/.test(speaker);
+  function setVoice(v) {
+    pinVoice(v);
+    try {
+      if (v === null) localStorage.removeItem("awaaz.speaker");
+      else if (/^[a-z0-9_]{1,80}$/.test(v))
+        localStorage.setItem("awaaz.speaker", v);
+    } catch {}
+  }
   const tone =
     style === "Auto" ? suggest(text) : style === "Plain" ? "" : style;
   const script = (tone ? "<" + tone + ">" : "") + text;
@@ -123,7 +140,11 @@ function App() {
   function generate(trial) {
     work("Generating", async () => {
       const sent = trial || script;
-      const clip = await post("clips", { text: sent, language_code, speaker });
+      const clip = await post("clips", {
+        text: sent,
+        language_code,
+        speaker: trial ? takes[0].settings.speaker : speaker,
+      });
       const take = {
         ...clip,
         delivery_plan: trial ? null : advice,
@@ -226,7 +247,25 @@ function App() {
                 )}
               </select>
             </label>
-            <p className="text-sm mb-4">Voice · {speaker}</p>
+            <label>
+              Speaker ID
+              <input
+                value={speaker}
+                maxLength={80}
+                onChange={(e) => setVoice(e.target.value.trim())}
+              />
+            </label>
+            <button onClick={() => setVoice(chosen === null ? speaker : null)}>
+              {chosen === null ? "Pin speaker" : "Use language preset"}
+            </button>
+            <p className="text-sm mb-4">
+              {!valid
+                ? "Enter lowercase letters, digits or underscores."
+                : chosen === null
+                  ? "Voice follows the language preset."
+                  : "Pinned for new takes across presets."}{" "}
+              Controlled retries use the original voice.
+            </p>
           </fieldset>
           {mode === "Voice" && (
             <>
@@ -341,7 +380,7 @@ function App() {
             </p>
             <button
               className="primary"
-              disabled={!text.trim() || [...script].length > 500}
+              disabled={!valid || !text.trim() || [...script].length > 500}
               onClick={() => generate()}
             >
               Generate clip · 1 Bulbul call
@@ -389,7 +428,9 @@ function App() {
                   {i ? "B · REVISED" : "A · ORIGINAL"} · AI VOICE ·{" "}
                   {t.elapsed_ms} MS
                 </small>
-                <p className="my-3">{t.settings.text}</p>
+                <p className="my-3">
+                  {t.settings.text} · {t.settings.speaker}
+                </p>
                 <Sound {...t} />
                 {t.warnings.map((w, j) => (
                   <p key={j} className="text-amber-800">

@@ -1,3 +1,5 @@
+import { Share, Reviews, Wave } from "./Listening.jsx";
+import { options } from "./reviews.js";
 import React, { useEffect, useState } from "react";
 import { demos } from "./cases.js";
 import { Findings } from "./Retest.jsx";
@@ -85,11 +87,20 @@ async function get(code, key) {
   if (!r.ok) throw Error(o.error || "Library unavailable");
   return o;
 }
-export function Studio({ secret, request, download, inspect, work }) {
+export function Studio({ enterLab, secret, request, download, inspect, work }) {
   const [clips, set] = useState({}),
     [available, ready] = useState(null),
     [err, error] = useState(""),
-    [i, choose] = useState(0),
+    [i, choose] = useState(() =>
+      Math.max(
+        0,
+        languages
+          .slice(0, 3)
+          .findIndex((r) => location.hash === "#demos/" + r[1]),
+      ),
+    ),
+    [response, newResponse] = useState(() => crypto.randomUUID()),
+    [listened, mark] = useState({}),
     [ok, agree] = useState(false),
     [rev, flip] = useState(() => Math.random() < 0.5),
     [votes, vote] = useState({}),
@@ -105,13 +116,6 @@ export function Studio({ secret, request, download, inspect, work }) {
     get()
       .then(async ({ available: ids }) => {
         if (!active) return;
-        const first = demos.find(
-          (item) =>
-            ids.includes(item.code) &&
-            ids.includes(item.lang + "-1") &&
-            ids.includes(item.lang + "-0"),
-        );
-        choose(first?.i ?? 0);
         const results = await Promise.allSettled(
           ids.map(async (code) => {
             const o = await get(code);
@@ -133,6 +137,9 @@ export function Studio({ secret, request, download, inspect, work }) {
   }, []);
   function reset(n) {
     choose(n);
+    newResponse(crypto.randomUUID());
+    mark({});
+    history.replaceState(null, "", "#demos/" + languages[n][1]);
     flip(Math.random() < 0.5);
     vote({});
     write("");
@@ -149,6 +156,8 @@ export function Studio({ secret, request, download, inspect, work }) {
   }
   const report = () =>
     download({
+      schema: "awaaz-listening-v1",
+      response,
       question: "Does digit grouping change the spoken amount?",
       language: languages[i][1],
       reviewerNote: note,
@@ -157,201 +166,249 @@ export function Studio({ secret, request, download, inspect, work }) {
         return {
           ...meta,
           currentCheck: compare(meta.script, meta.transcript),
+          played: !!listened[code],
           label: j ? "B" : "A",
           heard: votes[code] || "Skipped",
         };
       }),
     });
   return (
-    <section className="studio">
-      <div className="line">
-        <h2>Does one comma change the amount?</h2>
-        <b>{Object.keys(clips).length} / 6 published</b>
+    <div className="studio">
+      <div className="intro">
+        <div className="eyebrow">SARVAM AI / BLIND LISTENING TEST</div>
+        <h1>Did the voice get the amount right?</h1>
+        <p>
+          Listen to two payment messages. Only a comma changed in the script.
+          Compare what you hear with the Saaras transcript.
+        </p>
+        <div className="flow">
+          <span>01　Listen</span>
+          <span>02　Pick the amounts</span>
+          <span>03　Check the evidence</span>
+        </div>
       </div>
-      <p>
-        Same voice, same words, different digit grouping. Listen before
-        revealing the script and Saaras transcript. Replay is free.
-      </p>
-      <div className="chips">
-        {languages.slice(0, 3).map(([name, lang], k) => (
-          <button key={lang} aria-pressed={i === k} onClick={() => reset(k)}>
-            {name} ·{" "}
-            {Object.keys(clips).filter((c) => c.startsWith(lang)).length}/2
-          </button>
-        ))}
-      </div>
-      {err ? (
-        <div className="warn">{err}</div>
-      ) : !available ? (
-        <p>Checking published audio…</p>
-      ) : (
-        <>
-          {complete && (
-            <>
-              <div className="cols">
-                {pair.map(({ code }, j) => {
-                  const o = clips[code],
-                    r = compare(o.script, o.transcript);
-                  return (
-                    <article key={code}>
-                      <h2>Take {j ? "B" : "A"}</h2>
-                      <audio
-                        controls
-                        preload="metadata"
-                        src={"data:audio/wav;base64," + o.audio}
-                        onPlay={(e) =>
-                          document
-                            .querySelectorAll(".studio audio")
-                            .forEach((a) => {
-                              if (a !== e.target) a.pause();
-                            })
-                        }
-                      />
-                      {!show ? (
-                        <label>
-                          Which amount did you hear?
-                          <select
-                            value={votes[code] || ""}
-                            onChange={(e) =>
-                              vote({ ...votes, [code]: e.target.value })
-                            }
-                          >
-                            <option value="">Choose an answer</option>
-                            {[
-                              "₹150",
-                              "₹1,500",
-                              "₹15,000",
-                              "Other",
-                              "Unclear",
-                            ].map((x) => (
-                              <option key={x}>{x}</option>
-                            ))}
-                          </select>
-                        </label>
-                      ) : (
-                        <>
-                          <p>Your answer · {votes[code] || "Skipped"}</p>
-                          <b>Original</b>
-                          <p>{o.script}</p>
-                          <b>Saaras · code-mixed</b>
-                          <p>{o.transcript}</p>
-                          <div
-                            className={
-                              r.flag || votes[code] !== "₹1,500" ? "warn" : "ok"
-                            }
-                          >
-                            {r.flag
-                              ? "Check transcript digits by ear"
-                              : votes[code] !== "₹1,500"
-                                ? "Replay to verify the amount"
-                                : "Your answer and the transcript agree on the amount"}
-                          </div>
-                          <p>
-                            {r.amountAlias
-                              ? "Equivalent amount in words · "
-                              : ""}
-                            {r.wer}% word error rate · {o.ttsMs} ms synthesis
-                          </p>
-                          <button
-                            onClick={() =>
-                              work("Loading take", () => inspect(o))
-                            }
-                          >
-                            Inspect in voice lab
-                          </button>
-                        </>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
-              {!show ? (
-                <div className="actions">
-                  <button
-                    className="primary"
-                    disabled={pair.some((x) => !votes[x.code])}
-                    onClick={() => reveal(true)}
-                  >
-                    Reveal both takes
-                  </button>
-                  <button onClick={() => reveal(true)}>Skip to evidence</button>
-                </div>
-              ) : (
-                <>
-                  <p>
-                    {pair.map((x) => clips[x.code].speaker)[0]} · Plain · 16 kHz
-                    · Saaras v4. One pair is a listening test, not proof of
-                    model accuracy. Raw word error counts changes in formatting
-                    too.
-                  </p>
-                  <Findings
-                    clips={clips}
-                    download={download}
-                    request={request}
-                  />
-                  <label>
-                    Feedback for the model team
-                    <textarea
-                      value={note}
-                      onChange={(e) => write(e.target.value)}
-                      placeholder="Which take, what you heard, and how to reproduce it"
-                    />
-                  </label>
-                  <div className="actions">
-                    <button className="primary" onClick={report}>
-                      Export feedback JSON
-                    </button>
-                    <button onClick={() => reset(i)}>Shuffle and retry</button>
-                  </div>
-                </>
-              )}
-            </>
-          )}
-          {!complete && (
-            <div className="prepare">
-              <h2>
-                {missing.length === 2
-                  ? "Pair awaiting publication"
-                  : "One take saved · finish the pair"}
-              </h2>
-              <p>
-                Only the fixed synthetic examples below can be published. No
-                microphone, upload or custom text is accepted.
-              </p>
-              {demos
-                .filter((x) => x.i === i)
-                .map((x) => (
-                  <p key={x.code}>
-                    <b>{x.variant ? "Ungrouped" : "Grouped"}</b> · {x.script}{" "}
-                    {clips[x.code] ? "✓" : ""}
-                  </p>
-                ))}
-              <p>
-                Uses Sarvam’s latest TTS model and Saaras v4. Each missing clip
-                requires two requests on your key. Successful clips are saved
-                publicly on Netlify for replay. A failed request may still use
-                credits.
-              </p>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={ok}
-                  onChange={(e) => agree(e.target.checked)}
-                />{" "}
-                I have permission to publish this synthetic audio and its
-                transcripts for public replay.
-              </label>
-              <button className="primary" disabled={!ok} onClick={publish}>
-                {secret
-                  ? "Generate and publish · up to " +
-                    2 * missing.length +
-                    " calls"
-                  : "Connect Sarvam to publish"}
+      <section>
+        <div className="line demoBar">
+          <div className="chips">
+            {languages.slice(0, 3).map(([name, lang], k) => (
+              <button
+                key={lang}
+                disabled={!available && !err}
+                aria-pressed={i === k}
+                onClick={() => reset(k)}
+              >
+                {name}
               </button>
-            </div>
-          )}
-        </>
-      )}
-    </section>
+            ))}
+          </div>
+          <Share key={i} lang={languages[i][1]} />
+        </div>
+        {err && (
+          <div className="warn">
+            {err} <button onClick={() => location.reload()}>Retry</button>
+          </div>
+        )}
+        {err && !complete ? (
+          <p>Choose another available pair or try a sample in Voice lab.</p>
+        ) : !available ? (
+          <p>Checking published audio…</p>
+        ) : (
+          <>
+            {complete && (
+              <>
+                <div className="cols">
+                  {pair.map(({ code }, j) => {
+                    const o = clips[code],
+                      r = compare(o.script, o.transcript);
+                    return (
+                      <article key={code}>
+                        <div className="line">
+                          <h2>Take {j ? "B" : "A"}</h2>
+                          <span className="chip">
+                            {listened[code] ? "Played" : "Sarvam TTS"}
+                          </span>
+                        </div>
+                        <Wave
+                          audio={o.audio}
+                          label={j ? "Take B" : "Take A"}
+                          played={() => mark((a) => ({ ...a, [code]: true }))}
+                        />
+                        {!show ? (
+                          <label>
+                            Which amount did you hear?
+                            <select
+                              value={votes[code] || ""}
+                              onChange={(e) =>
+                                vote({ ...votes, [code]: e.target.value })
+                              }
+                            >
+                              <option value="">Choose an answer</option>
+                              {options.map((x) => (
+                                <option key={x}>{x}</option>
+                              ))}
+                            </select>
+                          </label>
+                        ) : (
+                          <>
+                            <p>Your answer · {votes[code] || "Skipped"}</p>
+                            <b>Original</b>
+                            <p>{o.script}</p>
+                            <b>Saaras · code-mixed</b>
+                            <p>{o.transcript}</p>
+                            <div
+                              className={
+                                r.flag || votes[code] !== "₹1,500"
+                                  ? "warn"
+                                  : "ok"
+                              }
+                            >
+                              {r.flag
+                                ? "Check transcript digits by ear"
+                                : votes[code] !== "₹1,500"
+                                  ? "Replay to verify the amount"
+                                  : "Your answer and the transcript agree on the amount"}
+                            </div>
+                            <p>
+                              {r.amountAlias
+                                ? "Equivalent amount in words · "
+                                : ""}
+                              {r.wer}% word error rate · {o.ttsMs} ms synthesis
+                            </p>
+                            <button
+                              onClick={() =>
+                                work("Loading take", () => inspect(o))
+                              }
+                            >
+                              Inspect in voice lab
+                            </button>
+                          </>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+                {!show ? (
+                  <div className="actions">
+                    <button
+                      className="primary"
+                      disabled={pair.some(
+                        (x) => !votes[x.code] || !listened[x.code],
+                      )}
+                      onClick={() => reveal(true)}
+                    >
+                      Reveal both takes
+                    </button>
+                    <button
+                      onClick={() => {
+                        vote({});
+                        reveal(true);
+                      }}
+                    >
+                      Skip to evidence
+                    </button>
+                    <span className="helper">
+                      Play both clips to the end and choose an answer for each.
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <p>
+                      {pair.map((x) => clips[x.code].speaker)[0]} · Plain · 16
+                      kHz · Saaras v4. One pair is a listening test, not proof
+                      of model accuracy. Raw word error counts changes in
+                      formatting too.
+                    </p>
+                    <div className="insight">
+                      <b>What changed?</b>
+                      <p>
+                        {pair.every(
+                          (x) =>
+                            compare(
+                              clips[x.code].script,
+                              clips[x.code].transcript,
+                            ).amountAlias,
+                        )
+                          ? "Both transcripts wrote the amount in words. That increases word error even when the value is preserved."
+                          : "Compare the transcribed amounts with your own answers. Matching digits alone cannot verify pronunciation."}{" "}
+                        A single pair cannot establish a systematic effect.
+                      </p>
+                    </div>
+                    <Findings
+                      clips={clips}
+                      download={download}
+                      request={request}
+                    />
+                    <label>
+                      Feedback for the model team
+                      <textarea
+                        value={note}
+                        onChange={(e) => write(e.target.value)}
+                        placeholder="Which take, what you heard, and how to reproduce it"
+                      />
+                    </label>
+                    <div className="actions">
+                      <button className="primary" onClick={report}>
+                        Export feedback JSON
+                      </button>
+                      <button onClick={() => reset(i)}>
+                        Shuffle and retry
+                      </button>
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+            {!complete && (
+              <div className="prepare">
+                <h2>
+                  {missing.length === 2
+                    ? "Pair awaiting publication"
+                    : "One take saved · finish the pair"}
+                </h2>
+                <p>
+                  Only the fixed synthetic examples below can be published. No
+                  microphone, upload or custom text is accepted.
+                </p>
+                {demos
+                  .filter((x) => x.i === i)
+                  .map((x) => (
+                    <p key={x.code}>
+                      <b>{x.variant ? "Ungrouped" : "Grouped"}</b> · {x.script}{" "}
+                      {clips[x.code] ? "✓" : ""}
+                    </p>
+                  ))}
+                <p>
+                  Uses Sarvam’s latest TTS model and Saaras v4. Each missing
+                  clip requires two requests on your key. Successful clips are
+                  saved publicly on Netlify for replay. A failed request may
+                  still use credits.
+                </p>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={ok}
+                    onChange={(e) => agree(e.target.checked)}
+                  />{" "}
+                  I have permission to publish this synthetic audio and its
+                  transcripts for public replay.
+                </label>
+                <button className="primary" disabled={!ok} onClick={publish}>
+                  {secret
+                    ? "Generate and publish · up to " +
+                      2 * missing.length +
+                      " calls"
+                    : "Connect Sarvam to publish"}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+      <div className="line labLinks">
+        <p>Replay uses saved recordings. No API key or credits needed.</p>
+        <button onClick={enterLab}>Open voice lab →</button>
+      </div>
+      {available && <Reviews clips={clips} download={download} />}
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { validVoice } from "./voices.js";
 import React, { useState } from "react";
 import { compare } from "./data.js";
 import { rewrite } from "./amounts.js";
@@ -73,6 +74,8 @@ export function Retest({ item, api, request, download }) {
   const [rows, set] = useState([]),
     [verdict, vote] = useState("Unreviewed"),
     [note, write] = useState("");
+  const [mode, switchMode] = useState(false),
+    [other, pick] = useState("");
   const alt = rewrite(item.script, item.i);
   if (!alt) return null;
   const done = !!rows[1]?.againstOriginal;
@@ -80,34 +83,83 @@ export function Retest({ item, api, request, download }) {
     <section className="review retest">
       <div className="line">
         <h2>Retest this amount</h2>
-        <span className="chip">Digits vs words</span>
+        <div className="chips">
+          {["Digits vs words", "Compare speakers"].map((name, k) => (
+            <button
+              key={name}
+              aria-pressed={mode === !!k}
+              onClick={() => {
+                if (mode !== !!k) {
+                  set([]);
+                  switchMode(!!k);
+                }
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
       </div>
-      <p>
-        Generate two fresh takes with the same speaker and delivery. Saaras
-        transcribes both. The original amount stays the reference.
-      </p>
+      {mode ? (
+        <>
+          <p>
+            Keep language, text and delivery fixed. Choose a second speaker that
+            supports this language. This test leaves your pinned ID unchanged.
+          </p>
+          <label>
+            Second speaker ID
+            <input
+              value={other}
+              list="voice-list"
+              maxLength={80}
+              onChange={(e) => {
+                set([]);
+                pick(e.target.value.trim());
+              }}
+            />
+          </label>
+          {other === item.speaker && <p>Choose a different ID for take B.</p>}
+        </>
+      ) : (
+        <p>
+          Generate two fresh takes with the same speaker and delivery. Saaras
+          transcribes both. The original amount stays the reference.
+        </p>
+      )}
       <div className="cols">
         <article>
-          <b>A · Original</b>
+          <b>A · {item.speaker}</b>
           <p>{item.script}</p>
         </article>
         <article>
-          <b>B · Proposed rewrite</b>
-          <p>{alt}</p>
+          <b>B · {mode ? other || "Choose a speaker" : item.speaker}</b>
+          <p>{mode ? item.script : alt}</p>
         </article>
       </div>
       <button
         className="primary"
         disabled={
-          !item.speaker.trim() ||
-          Array.from(alt).length + item.tone.length + 2 > 500
+          !validVoice(item.speaker) ||
+          (mode && (!validVoice(other) || other === item.speaker)) ||
+          Math.max(
+            Array.from(item.script).length,
+            Array.from(mode ? item.script : alt).length,
+          ) +
+            (item.tone === "Plain" ? 0 : item.tone.length + 2) >
+            500
         }
         onClick={() =>
           request("Running paired retest", async () => {
             set([]);
             vote("Unreviewed");
             write("");
-            await runTrial(item, alt, api, set);
+            await runTrial(
+              item,
+              mode ? item.script : alt,
+              api,
+              set,
+              mode ? other : null,
+            );
           })
         }
       >
@@ -178,7 +230,7 @@ export function Retest({ item, api, request, download }) {
               download({
                 settings,
                 original: item.script,
-                change: "Amount written in words",
+                change: mode ? "Speaker only" : "Amount written in words",
                 summary: outcome(rows),
                 listenerVerdict: verdict,
                 note,

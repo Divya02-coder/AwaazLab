@@ -1,9 +1,14 @@
 import { compare, languages } from "./data.js";
-export async function runTrial(item, second, api, update) {
+export async function runTrial(item, second, api, update, secondVoice = null) {
   const rows = [];
-  const { i, speaker, tone, script } = item,
+  const { i, tone, script } = item,
     lang = languages[i][1];
-  for (const text of [script, second]) {
+  if (secondVoice && (second !== script || item.speaker === secondVoice))
+    throw Error("Use distinct speakers and identical text.");
+  for (const [text, speaker] of [
+    [script, item.speaker],
+    [second, secondVoice || item.speaker],
+  ]) {
     const input = (tone === "Plain" ? "" : "<" + tone + ">") + text;
     const t = await api("voice", { lang, text: input, speaker });
     const row = {
@@ -41,9 +46,9 @@ export function outcome(rows) {
   const [a, b] = rows.map((r) => r.againstOriginal);
   const alert = (r) => r.flag || r.wording;
   if (alert(a) && !alert(b))
-    return "Only A triggered a check. Replay B to verify the amount before adopting the rewrite.";
+    return "Only A triggered a check. Replay B to verify the amount before choosing a take.";
   if (!alert(a) && alert(b))
-    return "Only B triggered a check. Keep A for review and inspect the rewritten phrase.";
+    return "Only B triggered a check. Keep A for review and inspect the second take.";
   if (alert(a) && alert(b))
     return "Both need review. Compare each recording with the original amount and status.";
   return "No amount or status flag against the original. Confirm both by ear before choosing.";

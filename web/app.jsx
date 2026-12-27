@@ -1,3 +1,11 @@
+import {
+  voices,
+  validVoice,
+  readVoice,
+  rememberVoice,
+  speakerFor,
+  stress,
+} from "./voices.js";
 import { Retest, Noise, Batch } from "./Retest.jsx";
 import { Studio, Tools } from "./Studio.jsx";
 import React, { useState as state, useRef, useEffect } from "react";
@@ -209,7 +217,10 @@ function Player({ encoded, metrics, script, lang, label }) {
           </div>
         </>
       ) : (
-        <span>Reads your script with the browser voice. No Sarvam call.</span>
+        <span>
+          Browser voice only. Generate speech to hear the selected Sarvam
+          speaker.
+        </span>
       )}
     </div>
   );
@@ -322,8 +333,18 @@ function download(data) {
 }
 const nav = ["Voice lab", "Benchmarks", "History", "Demo library"];
 function App() {
-  const [page, go] = state(location.hash === "#demos" ? 3 : 0),
-    [d, put] = state(initial),
+  const [page, setPage] = state(
+      location.hash === "#lab"
+        ? 0
+        : location.hash === "#benchmarks"
+          ? 1
+          : location.hash === "#history"
+            ? 2
+            : 3,
+    ),
+    [draft, put] = state(initial),
+    [locked, lock] = state(readVoice),
+    [persisted, stored] = state(true),
     [key, connect] = state(""),
     [modal, open] = state(""),
     [busy, wait] = state(""),
@@ -339,6 +360,20 @@ function App() {
   const input = useRef(),
     mic = useRef(),
     cancel = useRef(false);
+  const d = { ...draft, speaker: speakerFor(draft.i, locked) };
+  function pickSpeaker(s) {
+    lock(s);
+    stored(rememberVoice(s));
+  }
+  function go(n) {
+    setPage(n);
+    history.replaceState(
+      null,
+      "",
+      ["#lab", "#benchmarks", "#history", "#demos"][n],
+    );
+    window.scrollTo(0, 0);
+  }
   const [language, lang] = langs[d.i],
     live = !!key;
   const actual = (d.tone === "Plain" ? "" : "<" + d.tone + ">") + d.script;
@@ -483,7 +518,7 @@ function App() {
     rows([]);
     for (const i of ids) {
       if (cancel.current) break;
-      let item = initial(i, cat);
+      let item = { ...initial(i, cat), speaker: speakerFor(i, locked) };
       try {
         if (remote) {
           wait("Testing " + langs[i][0]);
@@ -520,7 +555,8 @@ function App() {
             AwaazLab
           </div>
           <nav>
-            {nav.map((name, i) => {
+            {[3, 0, 1, 2].map((i) => {
+              const name = nav[i];
               const Icon = [
                 SlidersHorizontal,
                 FlaskConical,
@@ -534,11 +570,7 @@ function App() {
                   className={i === page ? "on" : ""}
                   onClick={() => {
                     go(i);
-                    history.replaceState(
-                      null,
-                      "",
-                      i === 3 ? "#demos" : location.pathname,
-                    );
+
                     msg("");
                   }}
                 >
@@ -559,50 +591,52 @@ function App() {
         </div>
       </header>
       <main className="wrap">
-        <div className="line heading">
-          <div>
-            <h1>
-              {
-                [
-                  "Voice lab",
-                  "Bharat benchmarks",
-                  "Session history",
-                  "Demo library",
-                ][page]
-              }
-            </h1>
-            <p>
-              {
-                [
-                  "Test how accurately a voice delivers your script across Indian languages.",
-                  "Run one scenario across languages and inspect individual discrepancies.",
-                  "Saved reviews stay in this tab until you refresh. Export them to keep a copy.",
-                  "Blind listening tests with saved Sarvam audio. No key needed to replay published pairs.",
-                ][page]
-              }
-            </p>
-          </div>
-          {page === 0 ? (
-            <a
-              href="#demos"
-              onClick={(e) => {
-                e.preventDefault();
-                if (!busy) {
-                  go(3);
-                  history.replaceState(null, "", "#demos");
-                  msg("");
+        {page !== 3 && (
+          <div className="line heading">
+            <div>
+              <h1>
+                {
+                  [
+                    "Voice lab",
+                    "Bharat benchmarks",
+                    "Session history",
+                    "Demo library",
+                  ][page]
                 }
-              }}
-            >
-              <AudioLines />
-              Try a blind test · no key
-            </a>
-          ) : null}
-          <button className="flat" onClick={() => open("Testing guide")}>
-            <BookOpen />
-            Testing guide
-          </button>
-        </div>
+              </h1>
+              <p>
+                {
+                  [
+                    "Test how accurately a voice delivers your script across Indian languages.",
+                    "Run one scenario across languages and inspect individual discrepancies.",
+                    "Saved reviews stay in this tab until you refresh. Export them to keep a copy.",
+                    "Blind listening tests with saved Sarvam audio. No key needed to replay published pairs.",
+                  ][page]
+                }
+              </p>
+            </div>
+            {page === 0 ? (
+              <a
+                href="#demos"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (!busy) {
+                    go(3);
+                    history.replaceState(null, "", "#demos");
+                    msg("");
+                  }
+                }}
+              >
+                <AudioLines />
+                Try a blind test · no key
+              </a>
+            ) : null}
+            <button className="flat" onClick={() => open("Testing guide")}>
+              <BookOpen />
+              Testing guide
+            </button>
+          </div>
+        )}
         {(notice || busy) && (
           <div className="notice" role="status">
             {busy ? busy + "…" : notice}
@@ -627,6 +661,7 @@ function App() {
         <fieldset disabled={!!busy}>
           {page === 3 ? (
             <Studio
+              enterLab={() => go(0)}
               secret={key}
               request={request}
               work={work}
@@ -654,7 +689,7 @@ function App() {
                 mode("Script");
                 target(o.i ? "English" : "Hindi");
                 go(0);
-                history.replaceState(null, "", location.pathname);
+
                 window.scrollTo(0, 0);
               }}
             />
@@ -667,9 +702,9 @@ function App() {
                       <FileText />
                       Test input
                     </h2>
-                    <button className="flat" onClick={() => reset(0, 0)}>
+                    <button className="flat" onClick={() => reset(d.i, 0)}>
                       <RotateCcw />
-                      Reset
+                      Reset script
                     </button>
                   </div>
                   <div className="tabs">
@@ -760,6 +795,29 @@ function App() {
                     />
                     <span>{[...actual].length} / 500</span>
                   </div>
+                  {d.i < 3 && tab === "Script" && (
+                    <details className="tools">
+                      <summary>Try a stress case</summary>
+                      <p>
+                        Replace this script and clear its take. The voice and
+                        delivery stay selected.
+                      </p>
+                      <div className="chips">
+                        {stress.map((r) => (
+                          <button
+                            key={r[0]}
+                            onClick={() => {
+                              change(r[1 + d.i]);
+                              reference(null);
+                              pin(null);
+                            }}
+                          >
+                            {r[0]}
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                  )}
                   <Tools d={d} lang={lang} api={api} request={request} />
                   <div className="duo settings">
                     {select(
@@ -771,10 +829,74 @@ function App() {
                     <label>
                       Speaker ID
                       <input
+                        aria-label="Speaker ID"
+                        list="voice-list"
                         value={d.speaker}
-                        onChange={(e) => patch({ speaker: e.target.value })}
+                        maxLength={80}
+                        autoComplete="off"
+                        spellCheck={false}
+                        onChange={(e) => pickSpeaker(e.target.value.trim())}
                       />
+                      <datalist id="voice-list">
+                        {voices.map((v) => (
+                          <option key={v} value={v} />
+                        ))}
+                      </datalist>
                     </label>
+                  </div>
+                  <div className="voiceChoice">
+                    <div className="line">
+                      <b>
+                        {locked === null
+                          ? "Language preset"
+                          : "Pinned for new takes"}
+                      </b>
+                      <button
+                        className="flat"
+                        onClick={() =>
+                          pickSpeaker(locked === null ? d.speaker : null)
+                        }
+                      >
+                        {locked === null
+                          ? "Pin speaker"
+                          : "Use language preset"}
+                      </button>
+                    </div>
+                    <select
+                      aria-label="Choose a speaker"
+                      value={voices.includes(d.speaker) ? d.speaker : ""}
+                      onChange={(e) => pickSpeaker(e.target.value)}
+                    >
+                      <option value="">Custom ID · enter above</option>
+                      {voices.map((v) => (
+                        <option key={v} value={v}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="helper">
+                      {!validVoice(d.speaker)
+                        ? "Enter a valid ID with lowercase letters, digits or underscores."
+                        : locked === null
+                          ? "The preset follows the language. Pin it to keep this ID across languages."
+                          : (persisted
+                              ? "Saved on this device. "
+                              : "Saved in this tab only. ") +
+                            "Applies to new takes and live batches until you unpin it."}{" "}
+                      {validVoice(d.speaker) &&
+                      !d.speaker.includes("_" + lang.slice(0, 2) + "_")
+                        ? "Check that this voice supports " +
+                          language +
+                          " before using credits."
+                        : ""}
+                    </p>
+                    {d.generation && (
+                      <p className="helper">
+                        Recorded with {d.generation.speaker} ·{" "}
+                        {d.generation.tone}. Generate again to hear new
+                        settings.
+                      </p>
+                    )}
                   </div>
                   <button
                     className="flat"
@@ -804,7 +926,7 @@ function App() {
                     className="primary wide"
                     disabled={
                       !strip(d.script) ||
-                      !d.speaker.trim() ||
+                      !validVoice(d.speaker) ||
                       [...actual].length > 500
                     }
                     onClick={() =>
@@ -1065,6 +1187,12 @@ function App() {
                 <FlaskConical />
                 Set up a test
               </h2>
+              <p className="voiceChoice">
+                {locked === null
+                  ? "Live runs use the voice preset for each language."
+                  : "Pinned speaker for every live test: " +
+                    (locked || "enter a valid ID in Voice lab")}
+              </p>
               <Batch download={download} />
               <p>
                 Sample mode uses seeded transcripts and costs no credits. Live
@@ -1108,7 +1236,9 @@ function App() {
                   Run sample suite
                 </button>
                 <button
-                  disabled={!ids.length}
+                  disabled={
+                    !ids.length || (locked !== null && !validVoice(locked))
+                  }
                   onClick={() =>
                     key
                       ? open("Confirm live benchmark")
@@ -1373,6 +1503,11 @@ function App() {
             ) : (
               <>
                 <p>
+                  {ids.map((i) => (
+                    <span style={{ display: "block" }} key={i}>
+                      {langs[i][0]} · {speakerFor(i, locked)}
+                    </span>
+                  ))}
                   Send {ids.length} synthetic scripts and the resulting clips to
                   Sarvam. Up to {ids.length * 2} billable calls. The run stops
                   on an error. No automatic retries.

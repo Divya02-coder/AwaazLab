@@ -202,3 +202,48 @@ assert.match(outcome(results.slice(0, 1)), /Incomplete/);
 console.log(
   "Amount equivalence, counterexamples, CSV, 10 dB noise and paired retests passed",
 );
+import { speakerFor, validVoice, stress } from "./voices.js";
+import { summarize } from "./reviews.js";
+for (const [i, l] of languages.entries()) {
+  assert.equal(speakerFor(i, null), l[2]);
+  assert.equal(speakerFor(i, "pinned_voice"), "pinned_voice");
+}
+assert.equal(validVoice(" "), false);
+const pairCalls = [];
+await runTrial(
+  params,
+  params.script,
+  async (route, data) => {
+    if (route === "voice") pairCalls.push(data);
+    return { audio: "wav", transcript: params.script };
+  },
+  () => {},
+  "another_voice",
+);
+assert.deepEqual(pairCalls[1], { ...pairCalls[0], speaker: "another_voice" });
+await assert.rejects(runTrial(params, "changed", null, null, "other"));
+for (let i = 0; i < 3; i++) assert.ok(rewrite(stress[0][i + 1], i));
+const clips = {
+  "en-IN-0": { created: "a", code: "en-IN-0", variant: 0 },
+  "en-IN-1": { created: "b", code: "en-IN-1", variant: 1 },
+};
+const feedback = {
+  schema: "awaaz-listening-v1",
+  response: "0".repeat(36),
+  language: "en-IN",
+  takes: Object.values(clips).map((o) => ({
+    ...o,
+    played: true,
+    heard: o.variant ? "Unclear" : "₹1,500",
+  })),
+};
+const stats = summarize(
+  [feedback, feedback, {}, null, { ...feedback, takes: [] }],
+  clips,
+);
+assert.deepEqual([stats.accepted, stats.duplicates, stats.rejected], [1, 1, 3]);
+assert.equal(stats.rows[0].matched, 1);
+assert.equal(stats.rows[1].unclear, 1);
+console.log(
+  "Speaker pin, controlled voice comparison and listener aggregation passed",
+);
