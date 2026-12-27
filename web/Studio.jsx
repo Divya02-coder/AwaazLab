@@ -1,0 +1,340 @@
+import React, { useEffect, useState } from "react";
+import { demos } from "./cases.js";
+import { languages, strip } from "./data.js";
+export function Tools({ d, lang, request, api }) {
+  const [out, set] = useState(null);
+  useEffect(() => set(null), [d.script, d.audio, lang]);
+  function check(action) {
+    request("Checking with Sarvam", async () => {
+      set(null);
+      const r = await api(
+        action,
+        action === "english"
+          ? { audio: d.audio, lang }
+          : { text: strip(d.script), lang },
+      );
+      set(
+        action === "identify"
+          ? {
+              label: "Language and script",
+              value: [
+                r.language,
+                r.script,
+                r.language !== lang
+                  ? "Different from selected voice language. Check mixed-language text."
+                  : "Matches selected language.",
+              ]
+                .filter(Boolean)
+                .join(" · "),
+            }
+          : action === "english"
+            ? { label: "English translation of audio", value: r.transcript }
+            : { label: "Pronunciation guide in Latin script", value: r.text },
+      );
+    });
+  }
+  return (
+    <details className="tools">
+      <summary>Sarvam language checks</summary>
+      <p>Each action uses one live request. The reference stays unchanged.</p>
+      <div className="actions">
+        <button disabled={!strip(d.script)} onClick={() => check("identify")}>
+          Identify language
+        </button>
+        <button
+          disabled={lang === "en-IN" || !strip(d.script)}
+          onClick={() => check("romanize")}
+        >
+          Romanize script
+        </button>
+        <button
+          disabled={!d.audio || lang === "en-IN"}
+          onClick={() => check("english")}
+        >
+          Translate audio to English
+        </button>
+      </div>
+      {out && (
+        <div className="tip">
+          <div>
+            <b>{out.label}</b>
+            <p>{out.value}</p>
+          </div>
+        </div>
+      )}
+    </details>
+  );
+}
+async function get(code, key) {
+  const r = await fetch(
+    "/api/demos" + (code ? "?clip=" + code : ""),
+    key
+      ? {
+          method: "POST",
+          headers: {
+            "x-lab-key": key,
+            "x-publish": "public-synthetic-pair-v1",
+          },
+        }
+      : {},
+  );
+  if (!r.headers.get("content-type")?.includes("json"))
+    throw Error("Library request failed. Reload and retry.");
+  const o = await r.json();
+  if (!r.ok) throw Error(o.error || "Library unavailable");
+  return o;
+}
+export function Studio({ secret, request, download, inspect, work }) {
+  const [clips, set] = useState({}),
+    [available, ready] = useState(null),
+    [err, error] = useState(""),
+    [i, choose] = useState(0),
+    [ok, agree] = useState(false),
+    [rev, flip] = useState(() => Math.random() < 0.5),
+    [votes, vote] = useState({}),
+    [show, reveal] = useState(false),
+    [note, write] = useState("");
+  const pair = demos.filter((x) => x.i === i);
+  if (rev) pair.reverse();
+  const missing = pair.filter((x) => !clips[x.code]);
+  const complete = !missing.length;
+  const keep = (o) => set((a) => ({ ...a, [o.code]: o }));
+  useEffect(() => {
+    let active = true;
+    get()
+      .then(async ({ available: ids }) => {
+        if (!active) return;
+        const first = demos.find(
+          (item) =>
+            ids.includes(item.code) &&
+            ids.includes(item.lang + "-1") &&
+            ids.includes(item.lang + "-0"),
+        );
+        choose(first?.i ?? 0);
+        for (const code of ids) {
+          const o = await get(code);
+          if (active) keep(o);
+        }
+        if (active) ready(ids);
+      })
+      .catch((e) => {
+        if (active) error(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  function reset(n) {
+    choose(n);
+    flip(Math.random() < 0.5);
+    vote({});
+    write("");
+    reveal(false);
+    agree(false);
+  }
+  function publish() {
+    request("Generating and publishing fixed clips", async () => {
+      for (const x of missing) {
+        keep(await get(x.code, secret));
+      }
+      agree(false);
+    });
+  }
+  const report = () =>
+    download({
+      question: "Does digit grouping change the spoken amount?",
+      language: languages[i][1],
+      reviewerNote: note,
+      takes: pair.map(({ code }, j) => {
+        const { audio, ...meta } = clips[code];
+        return {
+          ...meta,
+          label: j ? "B" : "A",
+          heard: votes[code] || "Skipped",
+        };
+      }),
+    });
+  return (
+    <section className="studio">
+      <div className="line">
+        <h2>Does one comma change the amount?</h2>
+        <b>{Object.keys(clips).length} / 6 published</b>
+      </div>
+      <p>
+        Same voice, same words, different digit grouping. Listen before
+        revealing the script and Saaras transcript. Replay is free.
+      </p>
+      <div className="chips">
+        {languages.slice(0, 3).map(([name, lang], k) => (
+          <button key={lang} aria-pressed={i === k} onClick={() => reset(k)}>
+            {name} ·{" "}
+            {Object.keys(clips).filter((c) => c.startsWith(lang)).length}/2
+          </button>
+        ))}
+      </div>
+      {err ? (
+        <div className="warn">{err}</div>
+      ) : !available ? (
+        <p>Checking published audio…</p>
+      ) : (
+        <>
+          {complete && (
+            <>
+              <div className="cols">
+                {pair.map(({ code }, j) => {
+                  const o = clips[code],
+                    r = o.result;
+                  return (
+                    <article key={code}>
+                      <h2>Take {j ? "B" : "A"}</h2>
+                      <audio
+                        controls
+                        preload="metadata"
+                        src={"data:audio/wav;base64," + o.audio}
+                        onPlay={(e) =>
+                          document
+                            .querySelectorAll(".studio audio")
+                            .forEach((a) => {
+                              if (a !== e.target) a.pause();
+                            })
+                        }
+                      />
+                      {!show ? (
+                        <label>
+                          Which amount did you hear?
+                          <select
+                            value={votes[code] || ""}
+                            onChange={(e) =>
+                              vote({ ...votes, [code]: e.target.value })
+                            }
+                          >
+                            <option value="">Choose an answer</option>
+                            {[
+                              "₹150",
+                              "₹1,500",
+                              "₹15,000",
+                              "Other",
+                              "Unclear",
+                            ].map((x) => (
+                              <option key={x}>{x}</option>
+                            ))}
+                          </select>
+                        </label>
+                      ) : (
+                        <>
+                          <p>Your answer · {votes[code] || "Skipped"}</p>
+                          <b>Original</b>
+                          <p>{o.script}</p>
+                          <b>Saaras · code-mixed</b>
+                          <p>{o.transcript}</p>
+                          <div
+                            className={
+                              r.flag || votes[code] !== "₹1,500" ? "warn" : "ok"
+                            }
+                          >
+                            {r.flag
+                              ? "Check transcript digits by ear"
+                              : votes[code] !== "₹1,500"
+                                ? "Replay to verify the amount"
+                                : "Your answer and transcript digits agree with the script"}
+                          </div>
+                          <p>
+                            {r.wer}% word error rate · {o.ttsMs} ms synthesis
+                          </p>
+                          <button
+                            onClick={() =>
+                              work("Loading take", () => inspect(o))
+                            }
+                          >
+                            Inspect in voice lab
+                          </button>
+                        </>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+              {!show ? (
+                <div className="actions">
+                  <button
+                    className="primary"
+                    disabled={pair.some((x) => !votes[x.code])}
+                    onClick={() => reveal(true)}
+                  >
+                    Reveal both takes
+                  </button>
+                  <button onClick={() => reveal(true)}>Skip to evidence</button>
+                </div>
+              ) : (
+                <>
+                  <p>
+                    {pair.map((x) => clips[x.code].speaker)[0]} · Plain · 16 kHz
+                    · Saaras v4. One pair is a listening test, not proof of
+                    model accuracy. Number words may trigger a digit warning.
+                  </p>
+                  <label>
+                    Feedback for the model team
+                    <textarea
+                      value={note}
+                      onChange={(e) => write(e.target.value)}
+                      placeholder="Which take, what you heard, and how to reproduce it"
+                    />
+                  </label>
+                  <div className="actions">
+                    <button className="primary" onClick={report}>
+                      Export feedback JSON
+                    </button>
+                    <button onClick={() => reset(i)}>Shuffle and retry</button>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+          {!complete && (
+            <div className="prepare">
+              <h2>
+                {missing.length === 2
+                  ? "Pair awaiting publication"
+                  : "One take saved · finish the pair"}
+              </h2>
+              <p>
+                Only the fixed synthetic examples below can be published. No
+                microphone, upload or custom text is accepted.
+              </p>
+              {demos
+                .filter((x) => x.i === i)
+                .map((x) => (
+                  <p key={x.code}>
+                    <b>{x.variant ? "Ungrouped" : "Grouped"}</b> · {x.script}{" "}
+                    {clips[x.code] ? "✓" : ""}
+                  </p>
+                ))}
+              <p>
+                Uses Sarvam’s latest TTS model and Saaras v4. Each missing clip
+                requires two requests on your key. Successful clips are saved
+                publicly on Netlify for replay. A failed request may still use
+                credits.
+              </p>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={ok}
+                  onChange={(e) => agree(e.target.checked)}
+                />{" "}
+                I have permission to publish this synthetic audio and its
+                transcripts for public replay.
+              </label>
+              <button className="primary" disabled={!ok} onClick={publish}>
+                {secret
+                  ? "Generate and publish · up to " +
+                    2 * missing.length +
+                    " calls"
+                  : "Connect Sarvam to publish"}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

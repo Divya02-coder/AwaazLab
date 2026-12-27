@@ -4,7 +4,7 @@
 
 ### Who tests the voice behind the AI?
 
-[**Open AwaazLab →**](https://awaazlab.netlify.app/) · [Try a 30-second test](#try-it-in-30-seconds) · [Run locally](#getting-started)
+[**Open AwaazLab →**](https://awaazlab.netlify.app/) · [Demo library](https://awaazlab.netlify.app/#demos) · [Try a 30-second test](#try-it-in-30-seconds) · [Run locally](#getting-started)
 
 Test whether a multilingual voice assistant preserves the amount, code and payment outcome a customer needs to hear.
 
@@ -21,6 +21,18 @@ Built for the Sarvam AI Hackathon | Beta Testers Track
 </div>
 
 ---
+
+## A listening experiment for beta testers
+
+**Can a comma change the amount a listener hears?** [Open the demo library](https://awaazlab.netlify.app/#demos) to check which English, Hindi and Marathi pairs are available. Each language has two fixed scripts. Only digit grouping changes within each pair, such as ₹1,500 versus ₹1500.
+
+1. Choose a published pair and listen to A and B in randomized order. Choose the amount you heard, or mark it unclear.
+2. Reveal the scripts and Saaras transcripts. Compare your answers with the digits and word error rates. Open a take in Voice lab to inspect its waveform.
+3. Add a listening note and export the feedback JSON. The report includes the source scripts, timestamp, language, speaker, synthesis and transcription timings, listener answers and transcript checks. It excludes raw audio and your key. Share it with the library URL.
+
+If the listener hears the intended amount but the transcript differs, investigate recognition and normalization first. If both differ from the script, get a second independent listener and repeat synthesis before attributing the failure to TTS. One pair cannot establish a systematic effect.
+
+**Publishing the first pair** requires access to Sarvam’s latest TTS model. Use Connect Sarvam, check the synthetic scripts and confirm public sharing rights before generating. Each missing take uses one synthesis and one transcription request. Successful takes are stored in Netlify Blobs and publicly replayable without a key. Only server-generated takes from the six fixed inputs are accepted. The first saved take per input is retained. No recordings are bundled in Git. An empty slot means no real recording has been saved for that test.
 
 ## Try it in 30 seconds
 
@@ -51,6 +63,8 @@ Choose **Connect Sarvam** with your own limited API key. The web app keeps it in
 
 - **Sarvam’s latest TTS model** generates speech. **Saaras** transcribes clips. A live benchmark requests both per selected language and consumes your credits.
 - **Sarvam 105B** suggests delivery and proposes follow-up checks from text. It does not listen to the recording.
+- **Sarvam language detection** compares the script’s detected language and writing system with the voice selection. Code switching can affect the result.
+- **Sarvam transliteration** gives reviewers a Latin-script pronunciation guide for Indic text. **Saaras in translation mode** can provide an English rendering of a non-English audio take. Both leave the original comparison untouched. Find them under **Sarvam language checks**.
 - **Translate** prepares a target-language script. Check the meaning and numbers with a fluent reviewer before using it as a reference.
 - **Device preview** uses the browser voice. Sample transcripts are deliberately constructed examples.
 

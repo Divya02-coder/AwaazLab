@@ -602,3 +602,51 @@ footer {
     width: 94%;
   }
 }
+.tools,
+.prepare,
+.studio article {
+  padding: 16px;
+  background: #f5f9f8;
+  border: 1px solid #dbe7e5;
+  border-radius: 14px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.studio .cols {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studio audio {
+  width: 100%;
+  margin: 15px 0;
+}
+.studio select,
+.studio textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+.prepare input {
+  width: auto;
+}
+.prepare button {
+  margin-top: 16px;
+}
+.studio .chips,
+.studio .actions,
+.tools .actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .studio .cols {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 7px 2px;
+  }
+}

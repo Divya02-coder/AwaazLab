@@ -5,6 +5,9 @@ export const config = {
     "/api/voice",
     "/api/listen",
     "/api/translate",
+    "/api/identify",
+    "/api/romanize",
+    "/api/english",
     "/api/plan",
     "/api/investigate",
   ],
@@ -54,7 +57,7 @@ export default async function handler(req) {
         output_audio_codec: "wav",
         speech_sample_rate: 16000,
       };
-    } else if (path === "/api/listen") {
+    } else if (path === "/api/listen" || path === "/api/english") {
       if (
         typeof audio !== "string" ||
         audio.length > 3200000 ||
@@ -72,7 +75,17 @@ export default async function handler(req) {
       );
       data.append("model", "saaras:v4");
       data.append("language_code", lang);
-      data.append("mode", "codemix");
+      data.append("mode", path === "/api/english" ? "translate" : "codemix");
+    } else if (path === "/api/identify") {
+      url = "text-lid";
+      data = { input: text };
+    } else if (path === "/api/romanize") {
+      url = "transliterate";
+      data = {
+        input: text,
+        source_language_code: lang,
+        target_language_code: "en-IN",
+      };
     } else if (path === "/api/translate") {
       url = "translate";
       data = {
@@ -140,6 +153,10 @@ export default async function handler(req) {
       return json({ audio: o.audios[0], warnings: o.warnings || [], id });
     if (url === "speech-to-text" && typeof o.transcript === "string")
       return json({ transcript: o.transcript, id });
+    if (url === "text-lid" && o.language_code)
+      return json({ language: o.language_code, script: o.script_code, id });
+    if (url === "transliterate" && o.transliterated_text)
+      return json({ text: o.transliterated_text, id });
     if (url === "translate" && o.translated_text)
       return json({ text: o.translated_text, id });
     if (o.choices?.[0]?.message?.content) {

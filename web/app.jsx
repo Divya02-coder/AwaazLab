@@ -1,3 +1,4 @@
+import { Studio, Tools } from "./Studio.jsx";
 import React, { useState as state, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -293,9 +294,9 @@ function download(data) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-const nav = ["Voice lab", "Benchmarks", "History"];
+const nav = ["Voice lab", "Benchmarks", "History", "Demo library"];
 function App() {
-  const [page, go] = state(0),
+  const [page, go] = state(location.hash === "#demos" ? 3 : 0),
     [d, put] = state(initial),
     [key, connect] = state(""),
     [modal, open] = state(""),
@@ -494,7 +495,12 @@ function App() {
           </div>
           <nav>
             {nav.map((name, i) => {
-              const Icon = [SlidersHorizontal, FlaskConical, History][i];
+              const Icon = [
+                SlidersHorizontal,
+                FlaskConical,
+                History,
+                AudioLines,
+              ][i];
               return (
                 <button
                   key={i}
@@ -502,6 +508,11 @@ function App() {
                   className={i === page ? "on" : ""}
                   onClick={() => {
                     go(i);
+                    history.replaceState(
+                      null,
+                      "",
+                      i === 3 ? "#demos" : location.pathname,
+                    );
                     msg("");
                   }}
                 >
@@ -525,7 +536,14 @@ function App() {
         <div className="line heading">
           <div>
             <h1>
-              {["Voice lab", "Bharat benchmarks", "Session history"][page]}
+              {
+                [
+                  "Voice lab",
+                  "Bharat benchmarks",
+                  "Session history",
+                  "Demo library",
+                ][page]
+              }
             </h1>
             <p>
               {
@@ -533,6 +551,7 @@ function App() {
                   "Test how accurately a voice delivers your script across Indian languages.",
                   "Run one scenario across languages and inspect individual discrepancies.",
                   "Saved reviews stay in this tab until you refresh. Export them to keep a copy.",
+                  "Blind listening tests with saved Sarvam audio. No key needed to replay published pairs.",
                 ][page]
               }
             </p>
@@ -564,7 +583,40 @@ function App() {
           </div>
         )}
         <fieldset disabled={!!busy}>
-          {page === 0 ? (
+          {page === 3 ? (
+            <Studio
+              secret={key}
+              request={request}
+              work={work}
+              download={download}
+              inspect={async (o) => {
+                const metrics = await measure(o.audio);
+                put({
+                  ...initial(o.i),
+                  script: o.script,
+                  transcript: o.transcript,
+                  audio: o.audio,
+                  metrics,
+                  origin: "Published demo",
+                  generation: {
+                    speaker: o.speaker,
+                    ms: o.ttsMs,
+                    script: o.script,
+                    tone: "Plain",
+                    warnings: [],
+                  },
+                  stt: { ms: o.sttMs, transcript: o.transcript },
+                });
+                reference(null);
+                pin(null);
+                mode("Script");
+                target(o.i ? "English" : "Hindi");
+                go(0);
+                history.replaceState(null, "", location.pathname);
+                window.scrollTo(0, 0);
+              }}
+            />
+          ) : page === 0 ? (
             <>
               <div className="cols">
                 <section>
@@ -666,6 +718,7 @@ function App() {
                     />
                     <span>{[...actual].length} / 500</span>
                   </div>
+                  <Tools d={d} lang={lang} api={api} request={request} />
                   <div className="duo settings">
                     {select(
                       d.tone,
@@ -1113,7 +1166,7 @@ function App() {
             target="_blank"
             rel="noreferrer"
           >
-            GitHub · Python edition
+            GitHub · Source code
           </a>
         </footer>
       </main>
