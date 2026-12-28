@@ -186,6 +186,7 @@ export default async function handler(req) {
         }),
         "clip.wav",
       );
+      if (path === "/api/listen") data.append("timestamp_granularity", "word");
       if (url === "speech-to-text") data.append("model", "saaras:v4");
       data.append("language_code", lang);
       if (url === "speech-to-text")
@@ -305,7 +306,18 @@ export default async function handler(req) {
     if (url === "text-to-speech" && o.audios?.[0])
       return json({ audio: o.audios[0], warnings: o.warnings || [], id });
     if (url === "speech-to-text" && typeof o.transcript === "string")
-      return json({ transcript: o.transcript, id });
+      return json({
+        transcript: o.transcript,
+        id,
+        words:
+          path === "/api/listen" && Array.isArray(o.words)
+            ? o.words.map((w) => ({
+                text: w?.text,
+                start: w?.start,
+                end: w?.end,
+              }))
+            : undefined,
+      });
     if (url === "text-lid" && o.language_code)
       return json({ language: o.language_code, script: o.script_code, id });
     if (url === "transliterate" && o.transliterated_text)

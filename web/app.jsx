@@ -1,3 +1,4 @@
+import { segmentPanel } from "./Segments.jsx";
 import { Release } from "./Release.jsx";
 import { Notice } from "./Notice.jsx";
 import { Audit } from "./Audit.jsx";
@@ -97,6 +98,7 @@ function select(value, options, change, label) {
   );
 }
 const playurl = (a) => "data:audio/wav;base64," + a;
+const Segments = segmentPanel(React);
 function Player({ encoded, metrics, script, lang, label }) {
   const player = useRef(),
     [running, run] = state(false),
@@ -202,6 +204,7 @@ function Player({ encoded, metrics, script, lang, label }) {
         <>
           <audio
             ref={player}
+            onPause={() => run(false)}
             src={playurl(encoded)}
             onTimeUpdate={(e) =>
               set(e.target.currentTime / e.target.duration || 0)
@@ -337,7 +340,7 @@ function download(data) {
 const nav = ["Voice lab", "Benchmarks", "History", "Demo library", "Releases"];
 function App() {
   const [page, setPage] = state(
-      ["#releases","#evidence"].includes(location.hash)
+      ["#releases", "#evidence"].includes(location.hash)
         ? 4
         : location.hash === "#lab"
           ? 0
@@ -692,7 +695,12 @@ function App() {
                     tone: "Plain",
                     warnings: [],
                   },
-                  stt: { ms: o.sttMs, transcript: o.transcript },
+                  stt: {
+                    ms: o.sttMs,
+                    transcript: o.transcript,
+                    words: o.words,
+                    created: o.created,
+                  },
                 });
                 reference(null);
                 pin(null);
@@ -995,6 +1003,15 @@ function App() {
                     lang={lang}
                     label={d.audio ? d.origin : device}
                   />
+                  {d.audio && (
+                    <Segments
+                      audio={d.audio}
+                      transcript={d.transcript}
+                      words={d.stt?.words}
+                      created={d.stt?.created}
+                      script={d.script}
+                    />
+                  )}
                   {ref && ref.audio !== d.audio && (
                     <details>
                       <summary>Listen to your recording</summary>

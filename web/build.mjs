@@ -12,4 +12,9 @@ const page =
 fs.mkdirSync("dist", { recursive: true });
 fs.writeFileSync("dist/index.html", page);
 fs.writeFileSync("dist/app.js", app.outputFiles[0].text);
-fs.copyFileSync("style.css", "dist/style.css");
+fs.writeFileSync(
+  "dist/style.css",
+  fs.readFileSync("style.css", "utf8") +
+    "\n" +
+    fs.readFileSync("segments.css", "utf8"),
+);

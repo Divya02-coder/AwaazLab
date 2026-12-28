@@ -1,0 +1,124 @@
+.seg {
+  padding: 16px;
+  margin: 15px 0;
+  background: #f3f9f8;
+  border: 1px solid #cfe5df;
+  border-radius: 16px;
+  color: #113c3e;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.seg .segHead,
+.seg .segChoices,
+.seg .segText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.seg .segHead {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.seg .segHead span {
+  color: #476569;
+  font-size: 12px;
+}
+.seg p {
+  color: #435d61;
+  font-size: 14px;
+  margin: 10px 0;
+}
+.seg .segChoices,
+.seg .segText {
+  margin: 10px 0;
+}
+.seg button,
+.seg select {
+  width: auto;
+  max-width: 100%;
+  background: white;
+  border: 1px solid #bdd6d0;
+  border-radius: 9px;
+  min-height: 34px;
+  padding: 7px 10px;
+  color: #104b49;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  cursor: pointer;
+}
+.seg .segText {
+  gap: 4px;
+}
+.seg .segText button {
+  padding: 3px 5px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 15px;
+}
+.seg mark,
+.seg button[aria-pressed="true"] {
+  background: #b9efdc;
+  color: #064e46;
+  border-color: #40a993;
+}
+.seg .segPlay {
+  color: white;
+  background: #006c60;
+  font-weight: 700;
+  border-color: #006c60;
+}
+.seg .segWave {
+  height: 62px;
+  display: flex;
+  gap: 1px;
+  align-items: center;
+  background: #10383f;
+  border-radius: 9px;
+  overflow: hidden;
+  position: relative;
+  margin: 12px 0;
+}
+.segWave i {
+  background: #a3c6cc;
+  flex: 1;
+}
+.segWave div,
+.segWave b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #00edaf55;
+  border-inline: 2px solid #43ffc5;
+}
+.segWave b {
+  border-left: 2px solid white;
+  border-right: none;
+}
+.seg summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.seg details {
+  margin-top: 12px;
+}
+.seg label {
+  display: block;
+  margin: 10px 0;
+}
+.seg input[type="range"] {
+  padding: 0;
+  width: 100%;
+  display: block;
+  accent-color: #007568;
+  height: 28px;
+}
+.seg details select {
+  width: 100%;
+  margin: 0 0 10px;
+}
+.seg audio {
+  display: none;
+}

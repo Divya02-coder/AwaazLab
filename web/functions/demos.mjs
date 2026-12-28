@@ -61,13 +61,14 @@ export async function run(req, store) {
   const ttsMs = Date.now() - start;
   const stt = await call("listen", { audio });
   if (!stt.ok) return stt;
-  const { transcript } = await stt.json();
+  const { transcript, words } = await stt.json();
   if (!transcript?.trim())
     return reply({ error: "Empty transcript. No take published." }, 502);
   const record = {
     ...item,
     audio,
     transcript,
+    ...(words ? { words } : {}),
     created: new Date().toISOString(),
     ttsMs,
     sttMs: Date.now() - start - ttsMs,

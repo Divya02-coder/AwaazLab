@@ -1,3 +1,5 @@
+import {segmentPanel} from "../../web/Segments.jsx";
+import "../../web/segments.css";
 import { Planner, Investigator } from "./Advisor";
 import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -5,6 +7,7 @@ import { cases, suggest } from "./cases";
 import { wav } from "./audio";
 import "./style.css";
 
+const Segments=segmentPanel(React);
 const source = (a) => "data:audio/wav;base64," + a;
 async function post(path, body) {
   const r = await fetch("/api/" + path, {
@@ -458,6 +461,7 @@ function App() {
                 </div>
                 {r && (
                   <>
+                    <Segments audio={t.audio} words={r.words} transcript={r.transcript} script={t.settings.text}/>
                     <small>SAARAS TRANSCRIPT</small>
                     <p className="my-2">
                       {r.transcript || "No words returned"}

@@ -22,6 +22,16 @@ Built for the Sarvam AI Hackathon | Beta Testers Track
 
 ---
 
+## Replay just the amount or code
+
+[Open the payment test](https://awaazlab.netlify.app/#evidence), choose English A and press **Replay segment**. Only the amount plays, from 00:00.810 to 00:02.920. Try 0.75×, Loop or ±0.25 s context to hear adjoining sounds. The six original recordings use manually marked ranges tied to their saved creation times. The simulated extra zero changes text only.
+
+For a new take, use **Voice lab → Transcribe**. The app requests [Saaras v4 word timestamps](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/how-to/word-level-timestamps) during the normal transcription call. Pick a detected numeric phrase, or tap any timed word, choose **Extend selection** and tap the other end. Detection covers digits and a limited set of number words, so unfamiliar phrases may need manual selection. Missing word times are never estimated from character positions.
+
+Open **Adjust boundaries and review** to fine-tune the start and end, choose a listening verdict and export a JSON record. Times are in seconds from the start of the full clip. The export omits the text and audio. Keep it with the correct take and export before changing selections. Replay slices the decoded recording locally. No new synthesis or transcription is required for repeat listens.
+
+If the audio agrees with the script but the transcript differs, investigate recognition first. If the audio itself sounds different, review the script and synthesis with another listener. Timestamps are approximate and cannot prove which model made an error.
+
 ## [Replay the six-clip payment test](https://awaazlab.netlify.app/#evidence)
 
 **Try Marathi A first.** The script uses ₹१,५०० and the saved Saaras transcript uses ₹1500. Listen, then choose **Test ₹15,000 instead**. The same screen shows the original evidence and a separately labelled simulated change. No key or new synthesis is needed.

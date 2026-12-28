@@ -337,3 +337,63 @@ console.log(
   "Prism, Dictate, Token Factory and Document AI mocked contract checks passed",
 );
 await import("./release.test.mjs");
+
+import { validWords, findCues, cutWav, savedCue, stamp } from "./segments.js";
+const timings = [
+  { text: "Pay", start: 0, end: 0.3 },
+  { text: "one", start: 0.4, end: 0.54 },
+  { text: "thousand", start: 0.56, end: 0.85 },
+  { text: "rupees", start: 0.87, end: 1.1 },
+  { text: "code", start: 1.3, end: 1.6 },
+  { text: "004821", start: 1.7, end: 2.4 },
+  { text: "five", start: null, end: null },
+  { text: "₹२,५००", start: 2.6, end: 3 },
+];
+const cues = findCues(validWords(timings, 3));
+assert.deepEqual(
+  cues.map((x) => [x.text, x.start, x.end]),
+  [
+    ["one thousand rupees", 0.4, 1.1],
+    ["004821", 1.7, 2.4],
+    ["₹२,५००", 2.6, 3],
+  ],
+);
+assert.equal(
+  findCues(
+    validWords(
+      [
+        { text: "1", start: null, end: 0.4 },
+        { text: "3", start: 0.3, end: 5 },
+      ],
+      1,
+    ),
+  ).length,
+  0,
+);
+assert.equal(savedCue("new", "₹1500", 5), null);
+assert.equal(stamp(61.125), "01:01.125");
+const pcm = new Float32Array(32000);
+pcm[8000] = 0.5;
+pcm[16000] = 1;
+const bytes = cutWav(
+  { sampleRate: 16000, length: 32000, getChannelData: () => pcm },
+  0.5,
+  1,
+);
+assert.equal(bytes.byteLength, 16044);
+assert.equal(new DataView(bytes).getInt16(44, true), 16384);
+assert.throws(() => cutWav({ sampleRate: 16000, length: 32000 }, 1, 0.2));
+globalThis.fetch = async (url, { body }) => {
+  assert.equal(body.get("timestamp_granularity"), "word");
+  return Response.json({
+    transcript: "Pay one thousand rupees",
+    words: timings,
+  });
+};
+assert.deepEqual(
+  (await modelJSON("listen", { audio: "UklGRg==" })).words,
+  timings,
+);
+console.log(
+  "Word timestamps, multiple spans, missing times, leading zeros and WAV sample boundaries passed",
+);

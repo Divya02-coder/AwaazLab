@@ -1,9 +1,11 @@
+import { segmentPanel } from "./Segments.jsx";
 import React, { useState, useEffect } from "react";
 import { get } from "./Studio.jsx";
 import { demos } from "./cases.js";
 import { inspectText } from "./release.js";
 import { compare } from "./data.js";
 
+const Segments = segmentPanel(React);
 function test(clip) {
   const { script, transcript, code } = clip;
   const raw = compare(script, transcript),
@@ -132,7 +134,13 @@ export default function Evidence({ save, close }) {
               <b>Approved script</b>
               <blockquote>{c.script}</blockquote>
               <b>Saaras transcript</b>
-              <blockquote>{c.transcript}</blockquote>
+              <Segments
+                key={c.code}
+                audio={c.audio}
+                words={c.words}
+                transcript={c.transcript}
+                created={c.created}
+              />
               <p>
                 {c.check.wordError}% word error · {c.ttsMs} ms synthesis ·{" "}
                 {c.sttMs} ms transcription
