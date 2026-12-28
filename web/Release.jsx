@@ -1,3 +1,4 @@
+import Evidence from "./Evidence.jsx";
 import React, { useState, useRef, useMemo } from "react";
 import { sample, evaluate, align, brief, subtitles } from "./release.js";
 import { languages, compare } from "./data.js";
@@ -11,6 +12,12 @@ function save(name, body) {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 export function Release({ api, request, work }) {
+  const [proof, showProof] = useState(() => location.hash === "#evidence");
+  function toggleProof(on) {
+    showProof(on);
+    history.replaceState(null, "", on ? "#evidence" : "#releases");
+    window.scrollTo(0, 0);
+  }
   const [rows, set] = useState(sample),
     [source, origin] = useState("Synthetic examples"),
     [selected, pick] = useState(0),
@@ -99,6 +106,12 @@ export function Release({ api, request, work }) {
         ),
       );
   }
+  if (proof)
+    return (
+      <div className="release">
+        <Evidence save={save} close={() => toggleProof(false)} />
+      </div>
+    );
   return (
     <div className="release">
       <div className="releaseTop">
@@ -116,7 +129,7 @@ export function Release({ api, request, work }) {
           </h2>
           <p>
             Compare an approved script with two versions of a transcript. A
-            changed number or status puts the release on hold.
+            change in digits or tracked terms can put the release on hold.
           </p>
           <button
             className="jump"
@@ -141,6 +154,9 @@ export function Release({ api, request, work }) {
       </div>
       <section>
         <div className="actions">
+          <button className="primary" onClick={() => toggleProof(true)}>
+            Replay six Sarvam clips
+          </button>
           <button onClick={() => replace(sample, "Synthetic examples")}>
             Reset example
           </button>
@@ -436,7 +452,7 @@ export function Release({ api, request, work }) {
           </div>
           <p>
             {current.next.level === 2
-              ? "Replay the amount, code or outcome with a fluent listener. Check the original audio before blaming synthesis."
+              ? "Replay the flagged detail with a fluent listener. Check the original audio before blaming synthesis."
               : current.next.level
                 ? "Check the meaning by ear. Other changes can include punctuation or an important change of date."
                 : "Listen for pronunciation and delivery before approval."}

@@ -1046,3 +1046,69 @@ section,
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+.proof h2 {
+  font-size: clamp(24px, 4vw, 36px);
+  line-height: 1.2;
+  margin: 18px 0 10px;
+}
+.proof .line strong {
+  letter-spacing: 1px;
+  color: #106c60;
+  font-size: 12px;
+}
+.proofStats,
+.proofGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 18px 0;
+}
+.proofStats div {
+  padding: 16px;
+  background: #063c40;
+  border-radius: 14px;
+  color: #edf7f4;
+}
+.proofStats strong {
+  display: block;
+  color: #92f6d4;
+  font-size: 27px;
+}
+.proofGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.proofGrid article {
+  background: #f7faf9;
+  border: 1px solid #dee8e6;
+  padding: 18px;
+  border-radius: 15px;
+}
+.proofGrid audio {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+}
+.proofGrid .warn {
+  margin-top: 12px;
+}
+@media (max-width: 640px) {
+  .proofGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .proofStats {
+    gap: 5px;
+  }
+  .proofStats div {
+    padding: 10px 7px;
+    font-size: 12px;
+  }
+  .proofStats strong {
+    font-size: 20px;
+  }
+  .proof .line {
+    flex-wrap: wrap;
+  }
+  .proofGrid article {
+    padding: 12px;
+  }
+}

@@ -59,6 +59,20 @@ export function align(a, b) {
     return ["Candidate row " + row, script, previous, transcript];
   });
 }
+// Only normalize a complete, well-formed rupee value. Keep codes and decimals literal.
+function moneyText(text) {
+  return text
+    .normalize("NFC")
+    .trim()
+    .replace(/₹[ \t]*([\p{Nd},]+)(?![\p{Nd},]|\.\p{Nd})/gu, (all, num) => {
+      const digits = num.replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/g, (c) =>
+        String((c.charCodeAt(0) % 16) - 6),
+      );
+      if (!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/.test(digits))
+        return all;
+      return "₹" + digits.replaceAll(",", "");
+    });
+}
 export function inspectText(script, take) {
   if (
     [script, take].some(
@@ -70,17 +84,50 @@ export function inspectText(script, take) {
     reasons = [];
   if (r.flag) reasons.push("Digits");
   if (r.wording) reasons.push("Status or negation");
+  const tokens = (s, re) =>
+    JSON.stringify(
+      s
+        .normalize("NFC")
+        .toLowerCase()
+        .match(re)
+        ?.map((v) => v.trim().replaceAll(".", "")) || [],
+    );
+  for (const [label, rule] of [
+    [
+      "Payment direction",
+      /(?<![\p{L}\p{M}])(?:credit(?:ed)?|debit(?:ed)?|जमा|निकासी|वजा|कपात)(?![\p{L}\p{M}])/gu,
+    ],
+    [
+      "Time or deadline",
+      /(?<![\p{L}\p{M}])(?:today|tomorrow|yesterday|आज|उद्या|काल|कल)(?![\p{L}\p{M}])/gu,
+    ],
+    ["Clock period", /(?<=\d)[ \t]*[ap]\.?m(?![a-z])/gu],
+    [
+      "Scale or currency",
+      /(?:[₹$€£%]|(?<![\p{L}\p{M}])(?:lakh|crore|million|thousand|लाख|करोड़|कोटी)(?![\p{L}\p{M}]))/gu,
+    ],
+  ])
+    if (!r.amountAlias && tokens(strip(script), rule) !== tokens(take, rule))
+      reasons.push(label);
   if (
     !reasons.length &&
     !r.amountAlias &&
-    strip(script).normalize("NFC").trim() !== take.normalize("NFC").trim()
+    moneyText(strip(script)) !== moneyText(take)
   )
     reasons.push("Other wording or formatting");
   return {
-    level: r.flag || r.wording ? 2 : reasons.length ? 1 : 0,
+    level: !reasons.length
+      ? 0
+      : reasons[0] === "Other wording or formatting"
+        ? 1
+        : 2,
     reasons,
     wer: r.wer,
     alias: !!r.amountAlias,
+    currencyFormat:
+      !reasons.length &&
+      !r.amountAlias &&
+      strip(script).normalize("NFC").trim() !== take.normalize("NFC").trim(),
   };
 }
 export function evaluate(rows) {

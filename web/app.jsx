@@ -337,7 +337,7 @@ function download(data) {
 const nav = ["Voice lab", "Benchmarks", "History", "Demo library", "Releases"];
 function App() {
   const [page, setPage] = state(
-      location.hash === "#releases"
+      ["#releases","#evidence"].includes(location.hash)
         ? 4
         : location.hash === "#lab"
           ? 0

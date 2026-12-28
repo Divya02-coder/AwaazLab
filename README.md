@@ -22,18 +22,30 @@ Built for the Sarvam AI Hackathon | Beta Testers Track
 
 ---
 
+## [Replay the six-clip payment test](https://awaazlab.netlify.app/#evidence)
+
+**Try Marathi A first.** The script uses ₹१,५०० and the saved Saaras transcript uses ₹1500. Listen, then choose **Test ₹15,000 instead**. The same screen shows the original evidence and a separately labelled simulated change. No key or new synthesis is needed.
+
+| Check | Observed result |
+| --- | --- |
+| Compare digit strings on the six published clips | Four alerts because the transcripts used words |
+| Check known rupee phrases and currency formatting | Zero remaining text alerts |
+| Substitute ₹15,000 for ₹1,500 in six separate text controls | Six holds |
+
+These are three language pairs for one amount. The controls repeat one fault across the six references. This is a reproducible regression check, not an estimate of speech accuracy. Download the evidence JSON to inspect the checks by clip. The original audio remains unchanged.
+
 ## Would you ship this voice update?
 
 [**Open Release checks**](https://awaazlab.netlify.app/#releases) · [Hear the real recordings](https://awaazlab.netlify.app/#demos/en-IN) · [Review the implementation](web/release.js)
 
 A payment team changes a voice or prompt. In the new build a test code keeps its leading zeros again, but ₹1,500 becomes ₹15,000. Averages hide which customers could hear the wrong amount. AwaazLab compares each version with the approved wording and keeps the remaining risks visible.
 
-**Try the six synthetic cases without a key.** Select **Inspect case 1**. Change the candidate amount back to ₹1,500 in the simulation and recheck. High priority drops from three to two. The decision stays on hold because the Hindi outcome and Marathi amount are still wrong. The simulation edits text only. Always replay the corresponding audio before closing an issue.
+**Try the six synthetic cases without a key.** Select **Inspect case 1**. Change the candidate amount back to ₹1,500 in the simulation and recheck. High priority drops from four to three. The Hindi outcome, Marathi amount and refund deadline are still wrong. The simulation edits text only. Always replay the corresponding audio before closing an issue.
 
 ### Use your own QA data
 
 1. Open **Compare two CSV files locally** and download the sample baseline and candidate. Use UTF-8 with headers `script,transcript`, 1–100 rows per file, up to 250 KB each. Quote fields containing commas and preserve leading zeros. Both files must use the same unique scripts. Row order can change.
-2. **Hold** means at least one digit or tracked status term changed. **Review** means another wording or formatting difference remains. **No text alerts** still requires listening. Equivalent rupee phrases are limited to known forms and matching surrounding text. This rule set can miss meaning changes and flag benign edits.
+2. **Hold** means digits or tracked terms changed, including selected payment directions, deadlines, currency symbols and AM/PM markers. **Review** means another wording or formatting difference remains. **No text alerts** still requires listening. Equivalent rupee phrases are limited to known forms and matching surrounding text. This rule set can miss meaning changes and flag benign edits.
 3. The queue separates new, worsening, persistent, changed, improved and resolved alerts. New or worse counts overlap current severity totals. Select a row to inspect both versions. Download JSON for a build artifact or attach the Markdown brief manually in **Sarvam Cowork** to draft review tasks. Cowork is a manual handoff. These two release exports omit raw text, keys, IDs and audio. Other app exports can include text.
 4. A CSV or local SRT stays in the browser. For live imports, use only synthetic or explicitly authorized material. The Netlify function forwards credentials to the relevant Sarvam service. Use scoped keys and avoid real customer calls.
 
@@ -54,7 +66,7 @@ node web/gate.mjs baseline.csv candidate.csv > report.json
 
 Exit codes are 0 for no text alerts, 1 for human review, 2 for hold and 3 for input errors. Archive the report alongside the build. This conservative default blocks unresolved issues even if a previous build already had them.
 
-Run `npm ci --prefix web`, `npm run build --prefix web` and `npm test --prefix web` for regression tests. The release suite includes 55 synthetic checks across 11 language presets, CSV alignment, CLI exits, transcript filtering and subtitle imports. These checks measure software behavior. For recorded speech evidence, see [the six published takes](web/FINDINGS.md).
+Run `npm ci --prefix web`, `npm run build --prefix web` and `npm test --prefix web` for regression tests. The release suite includes 55 synthetic checks across 11 language presets, 17 additional currency, direction, timing and code cases, CSV alignment, CLI exits, transcript filtering and subtitle imports. These checks measure software behavior. For recorded speech evidence, see [the six published takes](web/FINDINGS.md).
 
 ## What a voice QA team can learn in a minute
 

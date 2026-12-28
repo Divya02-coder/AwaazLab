@@ -68,7 +68,7 @@ export function Tools({ d, lang, request, api }) {
     </details>
   );
 }
-async function get(code, key) {
+export async function get(code, key) {
   const r = await fetch(
     "/api/demos" + (code ? "?clip=" + code : ""),
     key
@@ -391,6 +391,11 @@ export function Studio({ enterLab, secret, request, download, inspect, work }) {
                         </button>
                       </div>
                     )}
+                    <div className="insight">
+                      <b>Would the check catch an extra zero?</b>
+                      <p>Replay six published clips and test a simulated amount change. Your current review stays in this tab.</p>
+                      <a href="/#evidence" target="_blank" rel="noopener noreferrer">Open the payment test in a new tab ↗</a>
+                    </div>
                     <Findings
                       clips={clips}
                       download={download}

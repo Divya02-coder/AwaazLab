@@ -7,7 +7,7 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const r = evaluate(sample);
-assert.deepEqual([r.critical, r.review, r.newIssues, r.resolved], [3, 1, 3, 1]);
+assert.deepEqual([r.critical, r.review, r.newIssues, r.resolved], [4, 0, 3, 1]);
 assert.equal(r.cases[4].next.alias, true);
 assert.equal(r.cases[4].next.wer, 83.3);
 assert(!JSON.stringify(r).includes("refund"));
@@ -44,7 +44,7 @@ try {
   writeFileSync(path, csv);
   for (const [v, status] of [
     ["A,A\nB,B", 0],
-    ["A,today\nB,B", 1],
+    ["A,hello\nB,B", 1],
     ["A,10\nB,B", 2],
     ["A,A", 3],
   ]) {
@@ -140,3 +140,25 @@ assert.equal((await request("studio-captions", studio)).status, 422);
 console.log(
   "55 synthetic language checks, release transitions, CSV, CLI, subtitle and mocked source tests passed",
 );
+import { inspectText } from "./release.js";
+for (const [reference, candidate, level] of [
+  ["₹१,५००", "₹1500", 0],
+  ["₹१,५००", "₹१५०००", 2],
+  ["₹1,50,000", "₹150000", 0],
+  ["₹15,00", "₹1500", 1],
+  ["Code 004821", "Code 4821", 2],
+  ["₹2.50", "₹2.05", 2],
+  ["Pay ₹1,500", "Pay $1,500", 2],
+  ["Pay 2 lakh", "Pay 2 crore", 2],
+  ["₹100 credited", "₹100 debited", 2],
+  ["आज जमा", "आज वजा", 2],
+  ["Paid today", "Paid tomorrow", 2],
+  ["आज", "उद्या", 2],
+  ["8 AM", "8 PM", 2],
+  ["I am fine", "I feel fine", 1],
+  ["₹1500", "₹1500 tomorrow", 2],
+  ["₹1500", "₹1500!", 1],
+  ["₹१,५०० जमा झाले", "₹1500 जमा झाले", 0],
+])
+  assert.equal(inspectText(reference, candidate).level, level, candidate);
+console.log("17 currency, direction, deadline and code checks passed");
