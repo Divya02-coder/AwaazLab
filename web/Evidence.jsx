@@ -1,3 +1,4 @@
+import { controls } from "./controls.js";
 import { segmentPanel } from "./Segments.jsx";
 import React, { useState, useEffect } from "react";
 import { get } from "./Studio.jsx";
@@ -10,109 +11,103 @@ function test(clip) {
   const { script, transcript, code } = clip;
   const raw = compare(script, transcript),
     result = inspectText(script, transcript);
-  const altered = script.replace(/₹(?:1,?500|१,?५००)/, "₹15,000");
-  if (altered === script) throw Error("Unexpected reference amount.");
-  const stress = inspectText(script, altered);
+  const trials = controls(script);
   return {
     code,
     rawDigitAlert: raw.digitFlag,
     wordError: raw.wer,
     actual: result,
-    synthetic: { altered, check: stress },
+    synthetic: trials[0],
+    trials,
   };
 }
 export default function Evidence({ save, close }) {
-  const [clips, loaded] = useState([]),
-    [failed, fail] = useState(false),
+  const [clips, loaded] = useState({}),
+    [failed, fail] = useState([]),
     [attempt, retry] = useState(0),
     [i, pick] = useState(4),
-    [stress, simulate] = useState(false);
+    [stress, simulate] = useState(-1);
   useEffect(() => {
     let active = true;
-    Promise.all(
-      demos.map(async (d) => {
-        const clip = await get(d.code);
-        if (
-          clip.code !== d.code ||
-          clip.script !== d.script ||
-          !clip.audio ||
-          !clip.transcript
-        )
-          throw Error();
-        return { ...clip, check: test(clip) };
-      }),
-    )
-      .then((data) => {
-        if (active) loaded(data);
-      })
-      .catch(() => {
-        if (active) fail(true);
-      });
+    for (const d of demos) {
+      get(d.code)
+        .then((clip) => {
+          const result = { ...clip, check: test(clip) };
+          if (active) loaded((prev) => ({ ...prev, [d.code]: result }));
+        })
+        .catch(() => {
+          if (active) fail((prev) => [...prev, d.code]);
+        });
+    }
     return () => {
       active = false;
     };
   }, [attempt]);
-  const c = clips[i],
-    checks = clips.map((v) => v.check),
-    counts = [
-      checks.filter((v) => v.rawDigitAlert).length,
-      checks.filter((v) => v.actual.level).length,
-      checks.filter((v) => v.synthetic.check.level === 2).length,
-    ];
+  const ready = demos.filter((d) => clips[d.code]);
+  const c = clips[demos[i].code] || clips[ready[0]?.code];
+  const checks = ready.map((d) => clips[d.code].check);
+  const trials = checks.flatMap((v) => v.trials);
+  const counts = [
+    checks.filter((v) => v.rawDigitAlert).length,
+    checks.filter((v) => v.actual.level).length,
+    trials.filter((v) => v.matched).length,
+  ];
+  const trial = c?.check.trials[stress];
   return (
     <section className="proof">
       <div className="line">
         <strong>SARVAM AUDIO · PAYMENT TEST</strong>
         <button onClick={close}>Back to release checks</button>
       </div>
-      <h2>Does ₹१,५०० mean ₹1500?</h2>
+      <h2>Can you catch a tenfold payment error?</h2>
       <p>
         Play the original message and compare the written amount with the
         transcript. Then change the amount in text to test the alert.
       </p>
-      {!c ? (
-        failed ? (
-          <div role="alert">
-            Could not load all six recordings.{" "}
-            <button
-              onClick={() => {
-                fail(false);
-                retry(attempt + 1);
-              }}
-            >
-              Retry
-            </button>
-          </div>
-        ) : (
-          <p role="status">Checking six published clips…</p>
-        )
-      ) : (
+      {failed.length > 0 && (
+        <div className="warn" role="alert">
+          {failed.length} unavailable. Results cover loaded clips only.{" "}
+          <button
+            onClick={() => {
+              fail([]);
+              retry(attempt + 1);
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+      {!c && !failed.length && <p role="status">Loading recordings…</p>}
+      {c && (
         <>
           <div className="proofStats">
             {[
               "Raw digit alerts",
               "Alerts after checks",
-              "Planted errors caught",
+              "Text checks passed",
             ].map((title, j) => (
               <div key={title}>
-                <strong>{counts[j]} / 6</strong>
+                <strong>
+                  {counts[j]} / {j === 2 ? trials.length : checks.length}
+                </strong>
                 {title}
               </div>
             ))}
           </div>
           <p className="helper">
             The first two counts use saved Saaras transcripts. The third uses
-            six artificial text changes. All six scripts represent the same
-            amount. This small test cannot establish speech accuracy.
+            three simulated errors and one equivalent amount per loaded clip.
+            These checks measure the text rules only.
           </p>
           <div className="chips">
-            {clips.map((x, j) => (
+            {demos.map((x, j) => (
               <button
                 key={x.code}
-                aria-pressed={i === j}
+                disabled={!clips[x.code]}
+                aria-pressed={c.code === x.code}
                 onClick={() => {
                   pick(j);
-                  simulate(false);
+                  simulate(-1);
                 }}
               >
                 {x.name} {x.variant ? "B" : "A"}
@@ -126,7 +121,7 @@ export default function Evidence({ save, close }) {
               </h3>
               <p className="helper">Original audio · {c.speaker}</p>
               <audio
-                key={c.code}
+                key={"original-"+c.code}
                 controls
                 preload="metadata"
                 src={"data:audio/wav;base64," + c.audio}
@@ -155,26 +150,47 @@ export default function Evidence({ save, close }) {
                     ? "Same amount written in words."
                     : "Same rupee amount. Only the digit format changed."}
               </p>
-              <p>
-                The check preserves the value and compares the rest of the
-                sentence. Listen to verify pronunciation separately.
+              <h3>Test a change</h3>
+              <p className="helper">
+                Simulated text only. The recording stays the same.
               </p>
-              <button
-                className="primary"
-                aria-pressed={stress}
-                onClick={() => simulate(!stress)}
-              >
-                {stress ? "Hide simulated change" : "Test ₹15,000 instead"}
-              </button>
-              {stress && (
-                <div role="status" className="warn">
-                  <b>
-                    {c.check.synthetic.check.level === 2 ? "Hold" : "Review"} ·
-                    Simulated text only
-                  </b>
-                  <p>{c.check.synthetic.altered}</p>₹1,500 → ₹15,000. The
-                  original audio and saved transcript are unchanged.
+              <div className="controlGrid">
+                {c.check.trials.map((v, k) => (
+                  <button
+                    key={v.name}
+                    aria-pressed={stress === k}
+                    onClick={() => simulate(k)}
+                  >
+                    <b>{v.value}</b>
+                    <span>{v.name}</span>
+                  </button>
+                ))}
+              </div>
+              {trial ? (
+                <div
+                  role="status"
+                  className={trial.check.level ? "warn" : "ok"}
+                >
+                  <strong>
+                    {trial.check.level === 2
+                      ? "Hold"
+                      : trial.check.level
+                        ? "Review"
+                        : "No text alert"}{" "}
+                    · {trial.name}
+                  </strong>
+                  <p>{trial.altered}</p>
+                  {trial.check.level
+                    ? "Replay the original amount and compare it with this text."
+                    : "The amount is unchanged. Only the numeral format differs."}
                 </div>
+              ) : (
+                <p className="helper">
+                  Pick an example to compare it with the approved script.
+                </p>
+              )}
+              {trial && (
+                <button onClick={() => simulate(-1)}>Reset simulation</button>
               )}
             </article>
           </div>
@@ -184,9 +200,13 @@ export default function Evidence({ save, close }) {
                 "awaaz-evidence.json",
                 JSON.stringify(
                   {
-                    schema: "awaaz-proof-v1",
+                    schema: "awaaz-proof-v2",
+                    loaded: checks.length,
+                    total: demos.length,
+                    passed: counts[2],
+                    textChecks: trials.length,
                     source:
-                      "Six public synthetic speech clips. Altered text is a separate control.",
+                      "Public synthetic speech clips. Each has four separate text controls.",
                     cases: checks,
                   },
                   null,

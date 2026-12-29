@@ -397,3 +397,20 @@ assert.deepEqual(
 console.log(
   "Word timestamps, multiple spans, missing times, leading zeros and WAV sample boundaries passed",
 );
+import { controls, clipCache } from "./controls.js";
+const allControls = demos.flatMap((d) => controls(d.script));
+assert.equal(allControls.length, 24);
+assert.equal(allControls.filter((x) => x.check.level === 2).length, 18);
+assert(allControls.every((x) => x.matched));
+assert.equal(allControls[2].value, "$1,500");
+assert(allControls[2].altered.includes("$1,500"));
+let callsToCache = 0;
+const cached = clipCache(async (code) => {
+  callsToCache++;
+  if (callsToCache === 1) throw Error("temporary");
+  return { ...demos[0], audio: "data", transcript: "saved" };
+}, demos);
+await assert.rejects(cached(demos[0].code));
+await Promise.all([cached(demos[0].code), cached(demos[0].code)]);
+assert.equal(callsToCache, 2);
+console.log("24 payment controls, clip retry and request deduplication passed");

@@ -34,15 +34,16 @@ If the audio agrees with the script but the transcript differs, investigate reco
 
 ## [Replay the six-clip payment test](https://awaazlab.netlify.app/#evidence)
 
-**Try Marathi A first.** The script uses ₹१,५०० and the saved Saaras transcript uses ₹1500. Listen, then choose **Test ₹15,000 instead**. The same screen shows the original evidence and a separately labelled simulated change. No key or new synthesis is needed.
+**Try Marathi A first.** The script uses ₹१,५०० and the saved Saaras transcript uses ₹1500. Listen, then choose **₹15,000 · Extra zero**. The same screen shows the original evidence and a separately labelled simulated change. No key or new synthesis is needed.
 
 | Check | Observed result |
 | --- | --- |
 | Compare digit strings on the six published clips | Four alerts because the transcripts used words |
 | Check known rupee phrases and currency formatting | Zero remaining text alerts |
-| Substitute ₹15,000 for ₹1,500 in six separate text controls | Six holds |
+| Add a zero, remove a zero or replace ₹ with $ for each reference | 18 holds across six scripts |
+| Switch numeral format without changing the value | Six changes accepted |
 
-These are three language pairs for one amount. The controls repeat one fault across the six references. This is a reproducible regression check, not an estimate of speech accuracy. Download the evidence JSON to inspect the checks by clip. The original audio remains unchanged.
+These are three language pairs for one amount. The 24 simulated checks apply four fixed text variations to each of six references. They do not involve additional audio generations. This is a reproducible regression check, not an estimate of speech accuracy. Download the evidence JSON to inspect every variation, expected severity and observed result by clip. If a recording is missing, only loaded clips count. Retry to complete the set. The browser reuses successful public clip downloads for this page visit. Private recordings and credentialed requests are excluded from this cache. The original audio remains unchanged.
 
 ## Would you ship this voice update?
 
