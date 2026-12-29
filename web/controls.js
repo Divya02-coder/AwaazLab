@@ -47,3 +47,17 @@ export function clipCache(load, items) {
     return memory.get(code);
   };
 }
+
+// Keep listener decisions independent of the four synthetic text edits.
+export const decisions = ["Matches", "Unclear", "Different"];
+export function listeningSummary(items, votes) {
+  const clips = items.map(({ code }) => ({
+    code,
+    verdict: decisions.includes(votes[code]) ? votes[code] : null,
+  }));
+  const pending = clips.filter((c) => !c.verdict).length;
+  const flagged = clips.filter(
+    (c) => c.verdict && c.verdict !== "Matches",
+  ).length;
+  return { reviewed: clips.length - pending, pending, flagged, clips };
+}

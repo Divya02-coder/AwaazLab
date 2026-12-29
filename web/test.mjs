@@ -414,3 +414,17 @@ await assert.rejects(cached(demos[0].code));
 await Promise.all([cached(demos[0].code), cached(demos[0].code)]);
 assert.equal(callsToCache, 2);
 console.log("24 payment controls, clip retry and request deduplication passed");
+
+const { listeningSummary } = await import("./controls.js");
+const items = ["a", "b", "c", "d"].map((code) => ({ code }));
+const pending = listeningSummary(items, { a: "invalid", e: "Matches" });
+assert.equal(pending.pending, 4);
+assert.equal(pending.clips[0].verdict, null);
+const mixed = listeningSummary(items, {
+  a: "Unclear",
+  b: "Different",
+  c: "Matches",
+});
+assert.deepEqual([mixed.flagged, mixed.pending, mixed.reviewed], [2, 1, 3]);
+assert.equal(listeningSummary(items, { a: "Matches" }).flagged, 0);
+console.log("Listener decisions, pending clips and follow-up counts passed");

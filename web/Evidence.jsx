@@ -1,4 +1,4 @@
-import { controls } from "./controls.js";
+import { controls, decisions, listeningSummary } from "./controls.js";
 import { segmentPanel } from "./Segments.jsx";
 import React, { useState, useEffect } from "react";
 import { get } from "./Studio.jsx";
@@ -25,7 +25,9 @@ export default function Evidence({ save, close }) {
   const [clips, loaded] = useState({}),
     [failed, fail] = useState([]),
     [attempt, retry] = useState(0),
-    [i, pick] = useState(4),
+    [played, markPlayed] = useState({}),
+    [votes, record] = useState({}),
+    [i, pick] = useState(0),
     [stress, simulate] = useState(-1);
   useEffect(() => {
     let active = true;
@@ -44,6 +46,7 @@ export default function Evidence({ save, close }) {
     };
   }, [attempt]);
   const ready = demos.filter((d) => clips[d.code]);
+  // Never swap the speaker beneath a listener when a slower fetch finishes.
   const c = clips[demos[i].code] || clips[ready[0]?.code];
   const checks = ready.map((d) => clips[d.code].check);
   const trials = checks.flatMap((v) => v.trials);
@@ -52,6 +55,8 @@ export default function Evidence({ save, close }) {
     checks.filter((v) => v.actual.level).length,
     trials.filter((v) => v.matched).length,
   ];
+  const review = listeningSummary(demos, votes);
+  const next = ready.find((d) => d.code !== c?.code && !votes[d.code]);
   const trial = c?.check.trials[stress];
   return (
     <section className="proof">
@@ -114,15 +119,29 @@ export default function Evidence({ save, close }) {
               </button>
             ))}
           </div>
-          <div className="proofGrid">
+          <div
+            className="proofGrid"
+            onFocusCapture={() =>
+              pick(demos.findIndex((d) => d.code === c.code))
+            }
+            onPlayCapture={() =>
+              pick(demos.findIndex((d) => d.code === c.code))
+            }
+            onPointerDownCapture={() =>
+              pick(demos.findIndex((d) => d.code === c.code))
+            }
+          >
             <article>
               <h3>
                 {c.name} · {c.variant ? "Ungrouped" : "Grouped"} digits
               </h3>
               <p className="helper">Original audio · {c.speaker}</p>
               <audio
-                key={"original-"+c.code}
+                key={"original-" + c.code}
                 controls
+                onEnded={() =>
+                  markPlayed((prev) => ({ ...prev, [c.code]: true }))
+                }
                 preload="metadata"
                 src={"data:audio/wav;base64," + c.audio}
               />
@@ -142,6 +161,47 @@ export default function Evidence({ save, close }) {
               </p>
             </article>
             <article>
+              <section className="earCheck">
+                <h3>Did you hear the approved amount?</h3>
+                <p className="helper">
+                  {played[c.code]
+                    ? "Rate the original recording before testing edits."
+                    : "Play the full recording to unlock your verdict."}
+                </p>
+                <div className="chips">
+                  {decisions.map((label) => (
+                    <button
+                      key={label}
+                      disabled={!played[c.code]}
+                      aria-pressed={votes[c.code] === label}
+                      onClick={() =>
+                        record((prev) => ({
+                          ...prev,
+                          [c.code]: prev[c.code] === label ? null : label,
+                        }))
+                      }
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <p aria-live="polite">
+                  <b>
+                    {review.reviewed} of {demos.length} reviewed ·{" "}
+                    {review.flagged} for follow-up
+                  </b>
+                </p>
+                {votes[c.code] && next && (
+                  <button
+                    onClick={() => {
+                      pick(demos.indexOf(next));
+                      simulate(-1);
+                    }}
+                  >
+                    Next unreviewed clip →
+                  </button>
+                )}
+              </section>
               <h3>What changed?</h3>
               <p className={c.check.actual.level ? "warn" : "ok"}>
                 {c.check.actual.level
@@ -194,13 +254,18 @@ export default function Evidence({ save, close }) {
               )}
             </article>
           </div>
+          <p className="helper">
+            Download before leaving. The report separates your listening
+            verdicts from automated checks and excludes audio.
+          </p>
           <button
             onClick={() =>
               save(
                 "awaaz-evidence.json",
                 JSON.stringify(
                   {
-                    schema: "awaaz-proof-v2",
+                    schema: "awaaz-proof-v3",
+                    listening: review,
                     loaded: checks.length,
                     total: demos.length,
                     passed: counts[2],
